@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>मैडम जी पाठशाला — बोलने वाली किताब और होमवर्क</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --app-bg: #FFFBF2;
+      --app-surface: #FFFFFF;
+      --app-ink: #1E293B;
+      --app-muted: #64748B;
+      --app-border: #F1E5CE;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 830px;
+      max-height: calc(100vh - 28px);
+      background: var(--app-bg);
+      color: var(--app-ink);
+      border-radius: 42px;
+      border: 10px solid #1E2430;
+      box-shadow:
+        0 30px 70px rgba(15, 23, 42, 0.28),
+        0 0 0 2px rgba(255, 255, 255, 0.14) inset;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 639px) {
+      .phone-outer { padding: 0 !important; }
+      .desktop-side-hint { display: none !important; }
+      .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    .paper-dots {
+      background-image: radial-gradient(rgba(190, 120, 60, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(.22,1,.36,1), box-shadow 0.12s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16) !important;
+    }
+
+    .app-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: rgba(180, 120, 60, 0.28); border-radius: 999px; }
+    .app-scroll { scrollbar-width: thin; scrollbar-color: rgba(180, 120, 60, 0.28) transparent; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar { width: 4px; border-radius: 999px; background: #FFFFFF; height: 6px; transition: height 0.2s ease; }
+    .speaking .wave-bar:nth-child(1) { animation: waveBounce 0.55s ease-in-out infinite 0.0s; }
+    .speaking .wave-bar:nth-child(2) { animation: waveBounce 0.55s ease-in-out infinite 0.12s; }
+    .speaking .wave-bar:nth-child(3) { animation: waveBounce 0.55s ease-in-out infinite 0.24s; }
+    .speaking .wave-bar:nth-child(4) { animation: waveBounce 0.55s ease-in-out infinite 0.15s; }
+    .speaking .wave-bar:nth-child(5) { animation: waveBounce 0.55s ease-in-out infinite 0.05s; }
+
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.35); }
+    }
+    .speaking .madam-mouth { transform-origin: 50px 63px; animation: mouthTalk 0.26s ease-in-out infinite; }
+    @keyframes madamNod {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-2px) rotate(-1.4deg); }
+      75% { transform: translateY(-1px) rotate(1.4deg); }
+    }
+    .speaking .madam-avatar { animation: madamNod 0.9s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.93); opacity: 0.45; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.25s cubic-bezier(.22,1,.36,1); }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.1s ease-in-out infinite; }
+
+    .spelling-active {
+      background-color: #F59E0B !important;
+      color: #FFFFFF !important;
+      border-color: #B45309 !important;
+      transform: scale(1.16) translateY(-3px);
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.4);
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(200px) rotate(560deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiFall 1.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex items-center justify-center p-0 m-0">
+
+  <div class="phone-outer w-full flex flex-col lg:flex-row items-center justify-center gap-8 p-4 sm:p-6">
+
+    <!-- Desktop Preview Summary -->
+    <aside class="desktop-side-hint hidden lg:flex flex-col max-w-xs gap-4 text-[var(--foreground)]">
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">अपडेटेड मोबाइल ऐप UI</div>
+        <h1 class="text-2xl font-extrabold leading-tight">मैडम जी पाठशाला</h1>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+          कमज़ोर से कमज़ोर बच्चे को <strong>शुरू से होशियार</strong> बनाने वाला बोलने वाला ऐप — हिंदी, इंग्लिश, मैथ और <strong>जब मन तब होमवर्क</strong>!
+        </p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 text-sm">
+        <div class="font-bold text-xs uppercase tracking-wider text-[var(--muted-foreground)]">नए फीचर्स जो जुड़ गए</div>
+        <ul class="space-y-2">
+          <li class="flex items-start gap-2"><span>👩‍🏫</span><span><strong>मैडम जी अवतार:</strong> बोल-बोल कर पढ़ाने और शाबाशी देने वाली टीचर</span></li>
+          <li class="flex items-start gap-2"><span>📝</span><span><strong>ऑन-डिमांड होमवर्क:</strong> पढ़ाई के तुरंत बाद या जब मन हो तब करो (हिंदी, इंग्लिश, मैथ, मिक्स)</span></li>
+          <li class="flex items-start gap-2"><span>🟠</span><span><strong>हिंदी + मात्रा/शब्द जोड़:</strong> अ–ज्ञ के साथ <code>क + ल = कल</code> जैसे आसान शब्द</span></li>
+          <li class="flex items-start gap-2"><span>🔵</span><span><strong>English A–Z:</strong> स्पेलिंग (A-P-P-L-E) व हिंदी अर्थ</span></li>
+          <li class="flex items-start gap-2"><span>🟢</span><span><strong>मैथ पूरा:</strong> 1–100, 100–1, पहाड़े 2–20 और जोड़/घटाव/गुणा/भाग</span></li>
+          <li class="flex items-start gap-2"><span>🎙️</span><span><strong>ElevenLabs Voice ID:</strong> सेटिंग में <code>LuqP7aL2xycOjWn1nlOK</code> तैयार (API Key सुरक्षित बाहर रखी गई है)</span></li>
+        </ul>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+        💡 नीचे <strong>होमवर्क</strong> टैब पर टैप करके तुरंत अभ्यास करके देखिए — कोई टाइम लिमिट नहीं!
+      </div>
+    </aside>
+
+    <!-- MOBILE APP PHONE SHELL -->
+    <div id="phoneFrame" class="phone-frame paper-dots select-none">
+
+      <!-- Simulated Mobile Status Bar -->
+      <div class="shrink-0 px-5 pt-2.5 pb-1 flex items-center justify-between text-[12px] font-bold text-slate-700 bg-[#FFF5E8]/95 relative z-20">
+        <span id="statusClock">9:41</span>
+        <div class="w-20 h-4 bg-[#1E2430] rounded-full hidden sm:block mx-auto"></div>
+        <div class="flex items-center gap-1.5 text-[11px]">
+          <span>5G</span>
+          <span class="inline-flex items-center border border-slate-700 rounded-[3px] px-[2px] h-3 leading-none">
+            <span class="w-3.5 h-1.5 bg-emerald-500 rounded-[1px] block"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Top App Bar -->
+      <header class="shrink-0 px-3.5 py-2.5 flex items-center justify-between bg-[#FFF5E8]/95 border-b border-[#F1E5CE] z-20">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="backBtn" onclick="goHome()" class="hidden btn-3d w-9 h-9 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_3px_0_#D8C39E] flex items-center justify-center text-lg font-bold text-slate-700 shrink-0" aria-label="वापस">
+            ←
+          </button>
+          <div class="min-w-0">
+            <div id="headerTitle" class="text-[17px] font-black text-slate-800 leading-tight truncate">मैडम जी पाठशाला</div>
+            <div id="headerSubtitle" class="text-[11px] font-bold text-rose-600 truncate">शुरू से होशियार • हिंदी, इंग्लिश, मैथ</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="langModeBtn" onclick="cycleLangMode()" class="btn-3d px-2 py-1.5 rounded-xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_2px_0_#3730A3] text-[10px] font-black text-white" title="भाषा बदलें (हिंदी / English)">
+            HI+EN
+          </button>
+          <button id="speedBtn" onclick="toggleSpeed()" class="btn-3d px-1.5 py-1.5 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] text-[11px] font-bold text-slate-700" title="बोलने की रफ़्तार">
+            🐢
+          </button>
+          <button id="muteBtn" onclick="toggleMute()" class="btn-3d w-8 h-8 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] flex items-center justify-center text-sm" title="आवाज़ चालू/बंद">
+            🔊
+          </button>
+          <button onclick="openVoiceModal()" class="btn-3d w-8 h-8 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] flex items-center justify-center text-sm" title="मैडम जी आवाज़ सेटिंग">
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable App Body -->
+      <main id="appMain" class="flex-1 overflow-y-auto app-scroll relative px-3.5 pt-3 pb-4">
+        <!-- Rendered by JS -->
+      </main>
+
+      <!-- Persistent Talking Madam Ji Dock (in learning books) -->
+      <div id="madamDock" class="hidden shrink-0 px-3 pt-2 pb-2 bg-white/95 border-t-2 border-[#F1E5CE] shadow-[0_-6px_20px_rgba(120,60,40,0.08)] z-20">
+        <div class="mb-2 px-3 py-1.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-950 flex items-center justify-between gap-2">
+          <span id="speechText" class="truncate">मैडम जी पर टैप करो — सुनकर सीखो!</span>
+          <span id="speechLangTag" class="shrink-0 px-1.5 py-0.5 rounded-md bg-rose-200/80 text-[10px] font-extrabold text-rose-900 uppercase">HI</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="stepItem(-1)" class="btn-3d w-10 h-12 rounded-2xl bg-slate-100 border-2 border-slate-200 shadow-[0_3px_0_#CBD5E1] font-black text-lg text-slate-700 flex items-center justify-center shrink-0" aria-label="पिछला">
+            ‹
+          </button>
+          <button onclick="speakCurrentItem()" class="btn-3d flex-1 h-12 rounded-2xl bg-[#E11D48] border-2 border-[#9F1239] shadow-[0_4px_0_#9F1239] px-2 flex items-center gap-2 text-white min-w-0">
+            <span id="dockMadamMini" class="w-8 h-8 rounded-full bg-rose-100 border border-white flex items-center justify-center shrink-0 overflow-hidden"></span>
+            <span class="flex flex-col items-start leading-tight min-w-0 flex-1">
+              <span class="text-[13px] font-black truncate w-full text-left" id="madamBtnLabel">मैडम जी बोलें</span>
+              <span class="text-[10px] font-semibold text-rose-100 truncate w-full text-left" id="madamBtnSub">फिर से सुनने के लिए दबाएँ</span>
+            </span>
+            <span class="flex items-center gap-[3px] h-6 shrink-0 pr-0.5">
+              <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+            </span>
+          </button>
+          <button id="autoPlayBtn" onclick="toggleAutoPlay()" class="btn-3d w-10 h-12 rounded-2xl bg-emerald-500 border-2 border-emerald-700 shadow-[0_3px_0_#047857] text-white font-black text-sm flex items-center justify-center shrink-0" title="Auto-Play">
+            ▶
+          </button>
+          <button onclick="stepItem(1)" class="btn-3d w-10 h-12 rounded-2xl bg-slate-100 border-2 border-slate-200 shadow-[0_3px_0_#CBD5E1] font-black text-lg text-slate-700 flex items-center justify-center shrink-0" aria-label="अगला">
+            ›
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom Navigation (Home, Subjects, Homework, Stars) -->
+      <nav class="shrink-0 bg-white border-t border-[#F1E5CE] px-2 pt-1.5 pb-2.5 grid grid-cols-4 gap-1 z-20">
+        <button data-tab="home" onclick="openScreen('home')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition-colors">
+          <span class="text-xl leading-none">🏠</span>
+          <span class="text-[11px] font-extrabold mt-0.5">होम</span>
+        </button>
+        <button data-tab="books" onclick="openScreen('books')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition-colors">
+          <span class="text-xl leading-none">📚</span>
+          <span class="text-[11px] font-extrabold mt-0.5">विषय</span>
+        </button>
+        <button data-tab="homework" onclick="openScreen('homework')" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-2xl transition-colors">
+          <span class="text-xl leading-none">📝</span>
+          <span class="text-[11px] font-extrabold mt-0.5">होमवर्क</span>
+          <span id="hwBadge" class="hidden absolute top-0.5 right-3 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white"></span>
+        </button>
+        <button data-tab="stars" onclick="openScreen('stars')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-2xl transition-colors">
+          <span class="text-xl leading-none">⭐</span>
+          <span class="text-[11px] font-extrabold mt-0.5">सितारे</span>
+        </button>
+      </nav>
+
+      <!-- Safe Voice & Language Settings Modal (NO hardcoded secret API keys) -->
+      <div id="voiceModal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-3">
+        <div class="w-full bg-white rounded-3xl border-2 border-[#F1E5CE] p-4 space-y-3 shadow-2xl pop-in max-h-[90%] overflow-y-auto app-scroll">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🎙️</span>
+              <div>
+                <div class="text-sm font-black text-slate-800">मैडम जी आवाज़ व भाषा</div>
+                <div class="text-[11px] font-semibold text-slate-500">ElevenLabs + हिंदी/English ऑप्शन</div>
+              </div>
+            </div>
+            <button onclick="closeVoiceModal()" class="w-8 h-8 rounded-xl bg-slate-100 font-black text-slate-600">✕</button>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-slate-700">पढ़ाने की भाषा चुनें:</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setLangMode('hi')" id="lm_hi" class="py-2 rounded-xl border-2 text-xs font-black">हिंदी</button>
+              <button onclick="setLangMode('en')" id="lm_en" class="py-2 rounded-xl border-2 text-xs font-black">English</button>
+              <button onclick="setLangMode('both')" id="lm_both" class="py-2 rounded-xl border-2 text-xs font-black">दोनों</button>
+            </div>
+          </div>
+
+          <!-- ElevenLabs Config -->
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-2 text-xs">
+            <div>
+              <label class="font-bold text-amber-900 block mb-1">ElevenLabs Voice ID:</label>
+              <input id="elVoiceIdInput" type="text" value="LuqP7aL2xycOjWn1nlOK" class="w-full font-mono text-[12px] bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 text-slate-800" />
+            </div>
+            <div>
+              <label class="font-bold text-amber-900 block mb-1">API Key (सिर्फ़ आपके ब्राउज़र में सेव होगी):</label>
+              <input id="elApiKeyInput" type="password" placeholder="नई रोटेट की हुई sk_... Key यहाँ डालें" class="w-full font-mono text-[12px] bg-white border border-amber-300 rounded-xl px-2.5 py-1.5 text-slate-800" />
+            </div>
+            <div id="elStatusMsg" class="text-[11px] font-semibold text-amber-800 leading-relaxed">
+              नोट: इस प्रीव्यू फ्रेम के अंदर बाहरी ElevenLabs API कॉल ब्लॉक रहती है और सुरक्षा के लिए Key कोड में सेव नहीं की गई है। इसे Chrome/मोबाइल में खोलकर Key डालने पर आपकी असली Voice ID (<code>LuqP7aL2xycOjWn1nlOK</code>) से आवाज़ आएगी।
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveVoiceSettings(true)" class="btn-3d py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">
+              सेव व टेस्ट 🔊
+            </button>
+            <button onclick="clearElevenKey()" class="btn-3d py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-300 text-slate-700 text-xs font-black">
+              Key हटाएँ
+            </button>
+          </div>
+          <button onclick="closeVoiceModal()" class="btn-3d w-full py-2.5 rounded-2xl bg-rose-600 border-2 border-rose-800 shadow-[0_3px_0_#9F1239] text-white text-sm font-black">
+            बंद करें
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart 'समझ गए?' Understanding Check Modal -->
+      <div id="checkModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-3">
+        <div id="checkModalCard" class="w-full bg-[#FFFBF2] rounded-3xl border-4 border-rose-500 p-4 space-y-3 shadow-2xl pop-in"></div>
+      </div>
+
+      <!-- Confetti layer -->
+      <div id="confettiLayer" class="pointer-events-none absolute inset-0 overflow-hidden z-40"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    //  1. FRIENDLY INLINE SVG "मैडम जी" AVATAR
+    // =========================================================================
+    function getMadamSVG(size = 64) {
+      return `
+        <svg class="madam-avatar" width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" fill="#FFE4E6" stroke="#E11D48" stroke-width="3"/>
+          <!-- Neat Hair Bun & Side Hair -->
+          <circle cx="50" cy="18" r="10" fill="#1E293B"/>
+          <path d="M22 50 C20 26, 34 18, 50 18 C66 18, 80 26, 78 50 C76 62, 70 68, 66 69 L34 69 C30 68, 24 62, 22 50 Z" fill="#1E293B"/>
+          <!-- Hair Flower Accent (Gajra) -->
+          <circle cx="42" cy="21" r="2.6" fill="#FFFFFF"/>
+          <circle cx="47" cy="19.5" r="2.6" fill="#FEF3C7"/>
+          <circle cx="52" cy="19.5" r="2.6" fill="#FFFFFF"/>
+          <!-- Saree & Blouse Shoulders -->
+          <path d="M16 92 C20 71, 33 67, 50 67 C67 67, 80 71, 84 92 Z" fill="#0F766E"/>
+          <path d="M22 92 L58 68 L74 71 L38 92 Z" fill="#F59E0B" fill-opacity="0.92"/>
+          <path d="M22 92 L58 68" stroke="#FFFBEB" stroke-width="2"/>
+          <!-- Neck -->
+          <rect x="43" y="59" width="14" height="12" rx="5" fill="#F3C590"/>
+          <!-- Earrings -->
+          <circle cx="26" cy="53" r="3" fill="#F59E0B" stroke="#B45309" stroke-width="1"/>
+          <circle cx="74" cy="53" r="3" fill="#F59E0B" stroke="#B45309" stroke-width="1"/>
+          <!-- Face -->
+          <ellipse cx="50" cy="46" rx="22" ry="24" fill="#F8CE9B"/>
+          <!-- Side Hair Swoop -->
+          <path d="M28 40 Q38 27 50 28 Q62 27 72 40 Q65 32 50 32 Q35 32 28 40 Z" fill="#1E293B"/>
+          <!-- Bindi -->
+          <circle cx="50" cy="36" r="2.6" fill="#E11D48"/>
+          <!-- Eyebrows -->
+          <path d="M34 42 Q40 39 45 42" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M55 42 Q60 39 66 42" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Teacher Glasses -->
+          <rect x="31" y="44" width="16" height="11" rx="5" fill="rgba(255,255,255,0.45)" stroke="#9F1239" stroke-width="2.2"/>
+          <rect x="53" y="44" width="16" height="11" rx="5" fill="rgba(255,255,255,0.45)" stroke="#9F1239" stroke-width="2.2"/>
+          <line x1="47" y1="49" x2="53" y2="49" stroke="#9F1239" stroke-width="2.2"/>
+          <!-- Eyes -->
+          <circle cx="39" cy="49.5" r="2.6" fill="#0F172A"/>
+          <circle cx="61" cy="49.5" r="2.6" fill="#0F172A"/>
+          <circle cx="40" cy="48.5" r="1" fill="#FFFFFF"/>
+          <circle cx="62" cy="48.5" r="1" fill="#FFFFFF"/>
+          <!-- Warm Cheeks -->
+          <circle cx="33" cy="57" r="3.6" fill="#FB7185" fill-opacity="0.38"/>
+          <circle cx="67" cy="57" r="3.6" fill="#FB7185" fill-opacity="0.38"/>
+          <!-- Nose -->
+          <path d="M50 51 Q48.5 55.5 50.5 56.5" stroke="#C08552" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Talking Warm Smile -->
+          <path class="madam-mouth" d="M42.5 61.5 Q50 68 57.5 61.5" fill="#BE123C" stroke="#881337" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    //  2. COMPLETE ZERO-TO-HERO CURRICULUM DATA
+    // =========================================================================
+    const HINDI_SWAR = [
+      { l: 'अ', w: 'अनार', e: '🍎', en: 'Pomegranate', bg: '#FFE4E6', ac: '#E11D48', line: 'अ से अनार, मीठे हैं दाने लाल।' },
+      { l: 'आ', w: 'आम', e: '🥭', en: 'Mango', bg: '#FEF3C7', ac: '#D97706', line: 'आ से आम, फलों का राजा आम।' },
+      { l: 'इ', w: 'इमली', e: '🫘', en: 'Tamarind', bg: '#F3E8FF', ac: '#7E22CE', line: 'इ से इमली, खट्टी-मीठी इमली।' },
+      { l: 'ई', w: 'ईख', e: '🎋', en: 'Sugarcane', bg: '#DCFCE7', ac: '#15803D', line: 'ई से ईख, मीठे रस की सीख।' },
+      { l: 'उ', w: 'उल्लू', e: '🦉', en: 'Owl', bg: '#E0E7FF', ac: '#4338CA', line: 'उ से उल्लू, रात को जागे उल्लू।' },
+      { l: 'ऊ', w: 'ऊन', e: '🧶', en: 'Wool', bg: '#FCE7F3', ac: '#BE185D', line: 'ऊ से ऊन, गरम स्वेटर बुन।' },
+      { l: 'ऋ', w: 'ऋषि', e: '🧘', en: 'Sage', bg: '#FFEDD5', ac: '#C2410C', line: 'ऋ से ऋषि, सच्चे और ज्ञानी ऋषि।' },
+      { l: 'ए', w: 'एड़ी', e: '🦶', en: 'Heel', bg: '#E0F2FE', ac: '#0369A1', line: 'ए से एड़ी, कदम बढ़ाती एड़ी।' },
+      { l: 'ऐ', w: 'ऐनक', e: '👓', en: 'Spectacles', bg: '#F1F5F9', ac: '#334155', line: 'ऐ से ऐनक, प्यारी सी ऐनक।' },
+      { l: 'ओ', w: 'ओखली', e: '🥣', en: 'Mortar', bg: '#FEF9C3', ac: '#A16207', line: 'ओ से ओखली, इसमें धान कूटें।' },
+      { l: 'औ', w: 'औरत', e: '👩', en: 'Woman', bg: '#FFE4E6', ac: '#BE123C', line: 'औ से औरत, प्यारी माँ की सूरत।' },
+      { l: 'अं', w: 'अंगूर', e: '🍇', en: 'Grapes', bg: '#ECFCCB', ac: '#4D7C0F', line: 'अं से अंगूर, हरे गुच्छेदार अंगूर।' },
+      { l: 'अः', w: 'खाली', e: '👏', en: 'Empty', bg: '#FFEDD5', ac: '#EA580C', line: 'अः खाली, बच्चों बजाओ ताली!' }
+    ];
+
+    const HINDI_VYANJAN = [
+      { l: 'क', w: 'कबूतर', e: '🕊️', en: 'Pigeon', bg: '#E0F2FE', ac: '#0284C7', line: 'क से कबूतर, नीले गगन में उड़े।' },
+      { l: 'ख', w: 'खरगोश', e: '🐇', en: 'Rabbit', bg: '#FFE4E6', ac: '#E11D48', line: 'ख से खरगोश, तेज़ दौड़े खरगोश।' },
+      { l: 'ग', w: 'गमला', e: '🪴', en: 'Flower Pot', bg: '#DCFCE7', ac: '#15803D', line: 'ग से गमला, फूलों वाला गमला।' },
+      { l: 'घ', w: 'घर', e: '🏠', en: 'House', bg: '#FEF3C7', ac: '#B45309', line: 'घ से घर, अपना प्यारा सुंदर घर।' },
+      { l: 'ङ', w: 'खाली', e: '👏', en: 'Empty', bg: '#F1F5F9', ac: '#475569', line: 'ङ खाली, मिलकर बजाओ ताली!' },
+      { l: 'च', w: 'चम्मच', e: '🥄', en: 'Spoon', bg: '#E0E7FF', ac: '#4338CA', line: 'च से चम्मच, इससे हम खीर खाएँ।' },
+      { l: 'छ', w: 'छाता', e: '☂️', en: 'Umbrella', bg: '#FCE7F3', ac: '#BE185D', line: 'छ से छाता, बारिश में बचाता।' },
+      { l: 'ज', w: 'जहाज़', e: '🚢', en: 'Ship', bg: '#CFFAFE', ac: '#0E7490', line: 'ज से जहाज़, पानी पर चले जहाज़।' },
+      { l: 'झ', w: 'झंडा', e: '🇮🇳', en: 'Flag', bg: '#FFEDD5', ac: '#EA580C', line: 'झ से झंडा, तिरंगा सबसे ऊँचा।' },
+      { l: 'ञ', w: 'खाली', e: '👏', en: 'Empty', bg: '#F1F5F9', ac: '#475569', line: 'ञ खाली, फिर बजाओ ताली!' },
+      { l: 'ट', w: 'टमाटर', e: '🍅', en: 'Tomato', bg: '#FEE2E2', ac: '#DC2626', line: 'ट से टमाटर, गोल लाल टमाटर।' },
+      { l: 'ठ', w: 'ठठेरा', e: '🔨', en: 'Tinker', bg: '#FEF3C7', ac: '#B45309', line: 'ठ से ठठेरा, बर्तन बनाए ठठेरा।' },
+      { l: 'ड', w: 'डमरू', e: '🥁', en: 'Drum', bg: '#F3E8FF', ac: '#7E22CE', line: 'ड से डमरू, डम-डम बाजे डमरू।' },
+      { l: 'ढ', w: 'ढोलक', e: '🪘', en: 'Dholak', bg: '#FFEDD5', ac: '#C2410C', line: 'ढ से ढोलक, ढम-ढम बाजे ढोलक।' },
+      { l: 'ण', w: 'खाली', e: '👏', en: 'Empty', bg: '#F1F5F9', ac: '#475569', line: 'ण खाली, बच्चों बजाओ ताली!' },
+      { l: 'त', w: 'तरबूज', e: '🍉', en: 'Watermelon', bg: '#DCFCE7', ac: '#15803D', line: 'त से तरबूज, मीठा ठंडा तरबूज।' },
+      { l: 'थ', w: 'थर्मस', e: '🧃', en: 'Thermos', bg: '#E0F2FE', ac: '#0369A1', line: 'थ से थर्मस, पानी रखे ताज़ा।' },
+      { l: 'द', w: 'दवात', e: '🖋️', en: 'Inkpot', bg: '#E0E7FF', ac: '#4338CA', line: 'द से दवात, लिखने की दवात।' },
+      { l: 'ध', w: 'धनुष', e: '🏹', en: 'Bow', bg: '#FEF3C7', ac: '#B45309', line: 'ध से धनुष, बाण चलाए धनुष।' },
+      { l: 'न', w: 'नल', e: '🚰', en: 'Tap', bg: '#CFFAFE', ac: '#0891B2', line: 'न से नल, स्वच्छ जल देता नल।' },
+      { l: 'प', w: 'पतंग', e: '🪁', en: 'Kite', bg: '#FFE4E6', ac: '#E11D48', line: 'प से पतंग, ऊँची उड़े पतंग।' },
+      { l: 'फ', w: 'फल', e: '🍇', en: 'Fruits', bg: '#ECFCCB', ac: '#4D7C0F', line: 'फ से फल, रोज़ खाओ ताज़े फल।' },
+      { l: 'ब', w: 'बत्तख', e: '🦆', en: 'Duck', bg: '#FEF9C3', ac: '#A16207', line: 'ब से बत्तख, पानी में तैरे बत्तख।' },
+      { l: 'भ', w: 'भालू', e: '🐻', en: 'Bear', bg: '#FFEDD5', ac: '#9A3412', line: 'भ से भालू, नाचे काला भालू।' },
+      { l: 'म', w: 'मछली', e: '🐟', en: 'Fish', bg: '#DBEAFE', ac: '#1D4ED8', line: 'म से मछली, जल की रानी मछली।' },
+      { l: 'य', w: 'यज्ञ', e: '🔥', en: 'Yagya', bg: '#FFEDD5', ac: '#EA580C', line: 'य से यज्ञ, घर में शुभ यज्ञ।' },
+      { l: 'र', w: 'रथ', e: '🛞', en: 'Chariot', bg: '#FEF3C7', ac: '#B45309', line: 'र से रथ, तेज़ चले सुनहरा रथ।' },
+      { l: 'ल', w: 'लट्टू', e: '🪀', en: 'Top', bg: '#FCE7F3', ac: '#BE185D', line: 'ल से लट्टू, गोल-गोल घूमे लट्टू।' },
+      { l: 'व', w: 'वन', e: '🌳', en: 'Forest', bg: '#DCFCE7', ac: '#15803D', line: 'व से वन, हरे पेड़ों का वन।' },
+      { l: 'श', w: 'शलगम', e: '🧅', en: 'Turnip', bg: '#F3E8FF', ac: '#7E22CE', line: 'श से शलगम, सेहत के लिए बढ़िया।' },
+      { l: 'ष', w: 'षट्कोण', e: '⬡', en: 'Hexagon', bg: '#E0E7FF', ac: '#4338CA', line: 'ष से षट्कोण, छह कोनों वाला।' },
+      { l: 'स', w: 'सूरज', e: '☀️', en: 'Sun', bg: '#FEF3C7', ac: '#D97706', line: 'स से सूरज, रोज़ सवेरे उगे सूरज।' },
+      { l: 'ह', w: 'हाथी', e: '🐘', en: 'Elephant', bg: '#E2E8F0', ac: '#334155', line: 'ह से हाथी, बड़ा और प्यारा हाथी।' },
+      { l: 'क्ष', w: 'क्षत्रिय', e: '🛡️', en: 'Warrior', bg: '#FEE2E2', ac: '#B91C1C', line: 'क्ष से क्षत्रिय, वीर और साहसी।' },
+      { l: 'त्र', w: 'त्रिशूल', e: '🔱', en: 'Trident', bg: '#FFEDD5', ac: '#C2410C', line: 'त्र से त्रिशूल, तीन नोकों वाला।' },
+      { l: 'ज्ञ', w: 'ज्ञानी', e: '📖', en: 'Scholar', bg: '#DCFCE7', ac: '#0F766E', line: 'ज्ञ से ज्ञानी, पढ़-लिखकर बनो ज्ञानी।' }
+    ];
+
+    // Level 2 Hindi: Easy Join-the-Letters Words (दो व तीन अक्षर के शब्द)
+    const HINDI_WORDS = [
+      { parts: ['क', 'ल'], w: 'कल', e: '📅', mean: 'Tomorrow / Yesterday', bg: '#FFEDD5', ac: '#EA580C' },
+      { parts: ['घ', 'र'], w: 'घर', e: '🏠', mean: 'Home', bg: '#FEF3C7', ac: '#D97706' },
+      { parts: ['न', 'ल'], w: 'नल', e: '🚰', mean: 'Tap', bg: '#E0F2FE', ac: '#0284C7' },
+      { parts: ['फ', 'ल'], w: 'फल', e: '🍇', mean: 'Fruits', bg: '#DCFCE7', ac: '#15803D' },
+      { parts: ['ब', 'स'], w: 'बस', e: '🚌', mean: 'Bus', bg: '#FEF9C3', ac: '#A16207' },
+      { parts: ['क', 'म', 'ल'], w: 'कमल', e: '🪷', mean: 'Lotus', bg: '#FCE7F3', ac: '#BE185D' },
+      { parts: ['स', 'ड़', 'क'], w: 'सड़क', e: '🛣️', mean: 'Road', bg: '#E2E8F0', ac: '#334155' },
+      { parts: ['न', 'म', 'क'], w: 'नमक', e: '🧂', mean: 'Salt', bg: '#F1F5F9', ac: '#475569' },
+      { parts: ['म', 'ट', 'र'], w: 'मटर', e: '🫛', mean: 'Peas', bg: '#DCFCE7', ac: '#16A34A' },
+      { parts: ['ब', 'त', 'ख'], w: 'बतख', e: '🦆', mean: 'Duck', bg: '#FEF3C7', ac: '#B45309' },
+      { parts: ['ना', 'म'], w: 'नाम', e: '🏷️', mean: 'Name (आ की मात्रा)', bg: '#FFE4E6', ac: '#E11D48' },
+      { parts: ['रा', 'जा'], w: 'राजा', e: '👑', mean: 'King (आ की मात्रा)', bg: '#FEF3C7', ac: '#B45309' }
+    ];
+
+    const ENGLISH_AZ = [
+      { l: 'A', w: 'Apple', pron: 'एप्पल', hi: 'सेब', e: '🍎', bg: '#FFE4E6', ac: '#E11D48' },
+      { l: 'B', w: 'Ball', pron: 'बॉल', hi: 'गेंद', e: '⚽', bg: '#DBEAFE', ac: '#2563EB' },
+      { l: 'C', w: 'Cat', pron: 'कैट', hi: 'बिल्ली', e: '🐱', bg: '#FEF3C7', ac: '#D97706' },
+      { l: 'D', w: 'Dog', pron: 'डॉग', hi: 'कुत्ता', e: '🐶', bg: '#FFEDD5', ac: '#C2410C' },
+      { l: 'E', w: 'Elephant', pron: 'एलीफेंट', hi: 'हाथी', e: '🐘', bg: '#E2E8F0', ac: '#334155' },
+      { l: 'F', w: 'Fish', pron: 'फिश', hi: 'मछली', e: '🐠', bg: '#CFFAFE', ac: '#0E7490' },
+      { l: 'G', w: 'Grapes', pron: 'ग्रेप्स', hi: 'अंगूर', e: '🍇', bg: '#F3E8FF', ac: '#7E22CE' },
+      { l: 'H', w: 'Hen', pron: 'हेन', hi: 'मुर्गी', e: '🐔', bg: '#FEF9C3', ac: '#A16207' },
+      { l: 'I', w: 'Ice Cream', pron: 'आइसक्रीम', hi: 'आइसक्रीम', e: '🍦', bg: '#FCE7F3', ac: '#BE185D' },
+      { l: 'J', w: 'Jug', pron: 'जग', hi: 'जग', e: '🫗', bg: '#E0F2FE', ac: '#0284C7' },
+      { l: 'K', w: 'Kite', pron: 'काइट', hi: 'पतंग', e: '🪁', bg: '#FFE4E6', ac: '#E11D48' },
+      { l: 'L', w: 'Lion', pron: 'लायन', hi: 'शेर', e: '🦁', bg: '#FEF3C7', ac: '#B45309' },
+      { l: 'M', w: 'Mango', pron: 'मैंगो', hi: 'आम', e: '🥭', bg: '#FFEDD5', ac: '#EA580C' },
+      { l: 'N', w: 'Nest', pron: 'नेस्ट', hi: 'घोंसला', e: '🪺', bg: '#ECFCCB', ac: '#4D7C0F' },
+      { l: 'O', w: 'Orange', pron: 'ऑरेंज', hi: 'संतरा', e: '🍊', bg: '#FFEDD5', ac: '#EA580C' },
+      { l: 'P', w: 'Parrot', pron: 'पैरट', hi: 'तोता', e: '🦜', bg: '#DCFCE7', ac: '#15803D' },
+      { l: 'Q', w: 'Queen', pron: 'क्वीन', hi: 'रानी', e: '👑', bg: '#FEF3C7', ac: '#B45309' },
+      { l: 'R', w: 'Rabbit', pron: 'रैबिट', hi: 'खरगोश', e: '🐰', bg: '#FCE7F3', ac: '#BE185D' },
+      { l: 'S', w: 'Sun', pron: 'सन', hi: 'सूरज', e: '☀️', bg: '#FEF9C3', ac: '#CA8A04' },
+      { l: 'T', w: 'Tiger', pron: 'टाइगर', hi: 'बाघ', e: '🐯', bg: '#FFEDD5', ac: '#C2410C' },
+      { l: 'U', w: 'Umbrella', pron: 'अम्ब्रेला', hi: 'छाता', e: '☂️', bg: '#E0E7FF', ac: '#4338CA' },
+      { l: 'V', w: 'Van', pron: 'वैन', hi: 'गाड़ी', e: '🚐', bg: '#DBEAFE', ac: '#1D4ED8' },
+      { l: 'W', w: 'Watch', pron: 'वॉच', hi: 'घड़ी', e: '⌚', bg: '#F1F5F9', ac: '#334155' },
+      { l: 'X', w: 'Xylophone', pron: 'ज़ाइलोफोन', hi: 'बाजा', e: '🎶', bg: '#F3E8FF', ac: '#7E22CE' },
+      { l: 'Y', w: 'Yak', pron: 'याक', hi: 'याक', e: '🐂', bg: '#FEF3C7', ac: '#92400E' },
+      { l: 'Z', w: 'Zebra', pron: 'ज़ेब्रा', hi: 'ज़ेब्रा', e: '🦓', bg: '#E2E8F0', ac: '#0F172A' }
+    ];
+
+    // Picture-Book GK Categories: फल (Fruits), सब्ज़ी (Vegetables), फूल (Flowers)
+    const GK_DATA = {
+      fruits: {
+        title: 'फलों के नाम (Fruits)',
+        short: '🍎 फल',
+        color: '#E11D48',
+        items: [
+          { id: 'fr_apple', hi: 'सेब', en: 'Apple', e: '🍎', bg: '#FFE4E6', ac: '#E11D48', line: 'सेब लाल और मीठा फल है। रोज़ एक सेब खाओ!' },
+          { id: 'fr_mango', hi: 'आम', en: 'Mango', e: '🥭', bg: '#FEF3C7', ac: '#D97706', line: 'आम फलों का राजा है। यह गर्मी में मिलता है!' },
+          { id: 'fr_banana', hi: 'केला', en: 'Banana', e: '🍌', bg: '#FEF9C3', ac: '#CA8A04', line: 'केला पीले रंग का होता है और तुरंत ताकत देता है!' },
+          { id: 'fr_orange', hi: 'संतरा', en: 'Orange', e: '🍊', bg: '#FFEDD5', ac: '#EA580C', line: 'संतरा रसीला होता है, खट्टा-मीठा संतरा!' },
+          { id: 'fr_grapes', hi: 'अंगूर', en: 'Grapes', e: '🍇', bg: '#F3E8FF', ac: '#7E22CE', line: 'अंगूर छोटे-छोटे गुच्छों में लगते हैं!' },
+          { id: 'fr_watermelon', hi: 'तरबूज', en: 'Watermelon', e: '🍉', bg: '#DCFCE7', ac: '#15803D', line: 'तरबूज बाहर से हरा और अंदर से लाल मीठा होता है!' },
+          { id: 'fr_pineapple', hi: 'अनानास', en: 'Pineapple', e: '🍍', bg: '#FEF3C7', ac: '#B45309', line: 'अनानास के ऊपर हरे पत्तों का ताज होता है!' },
+          { id: 'fr_pear', hi: 'नाशपाती', en: 'Pear', e: '🍐', bg: '#ECFCCB', ac: '#4D7C0F', line: 'नाशपाती हरे रंग का मीठा और रसीला फल है!' }
+        ]
+      },
+      vegetables: {
+        title: 'सब्ज़ियों के नाम (Vegetables)',
+        short: '🥕 सब्ज़ी',
+        color: '#15803D',
+        items: [
+          { id: 'vg_potato', hi: 'आलू', en: 'Potato', e: '🥔', bg: '#FEF3C7', ac: '#92400E', line: 'आलू सब सब्ज़ियों का राजा है!' },
+          { id: 'vg_tomato', hi: 'टमाटर', en: 'Tomato', e: '🍅', bg: '#FEE2E2', ac: '#DC2626', line: 'टमाटर गोल और लाल होता है, सलाद में काम आता है!' },
+          { id: 'vg_carrot', hi: 'गाजर', en: 'Carrot', e: '🥕', bg: '#FFEDD5', ac: '#EA580C', line: 'गाजर खाने से आँखें तेज़ होती हैं!' },
+          { id: 'vg_onion', hi: 'प्याज़', en: 'Onion', e: '🧅', bg: '#F3E8FF', ac: '#7E22CE', line: 'प्याज़ गोल होती है और खाने में स्वाद बढ़ाती है!' },
+          { id: 'vg_peas', hi: 'मटर', en: 'Peas', e: '🫛', bg: '#DCFCE7', ac: '#15803D', line: 'हरी मटर की फली में मीठे दाने होते हैं!' },
+          { id: 'vg_brinjal', hi: 'बैंगन', en: 'Brinjal', e: '🍆', bg: '#F3E8FF', ac: '#6D28D9', line: 'बैंगन बैंगनी रंग का होता है!' },
+          { id: 'vg_corn', hi: 'मक्का', en: 'Corn', e: '🌽', bg: '#FEF9C3', ac: '#CA8A04', line: 'मक्का पीले दानों वाला स्वादिष्ट भुट्टा है!' },
+          { id: 'vg_broccoli', hi: 'गोभी / ब्रोकली', en: 'Broccoli', e: '🥦', bg: '#DCFCE7', ac: '#047857', line: 'हरी सब्ज़ी खाने से शरीर मज़बूत बनता है!' }
+        ]
+      },
+      flowers: {
+        title: 'फूलों के नाम (Flowers)',
+        short: '🌸 फूल',
+        color: '#BE185D',
+        items: [
+          { id: 'fl_rose', hi: 'गुलाब', en: 'Rose', e: '🌹', bg: '#FFE4E6', ac: '#E11D48', line: 'गुलाब फूलों का राजा है, इसकी खुशबू बहुत प्यारी है!' },
+          { id: 'fl_lotus', hi: 'कमल', en: 'Lotus', e: '🪷', bg: '#FCE7F3', ac: '#BE185D', line: 'कमल हमारा राष्ट्रीय फूल है, यह पानी में खिलता है!' },
+          { id: 'fl_sunflower', hi: 'सूरजमुखी', en: 'Sunflower', e: '🌻', bg: '#FEF9C3', ac: '#CA8A04', line: 'सूरजमुखी हमेशा सूरज की तरफ़ मुँह करता है!' },
+          { id: 'fl_hibiscus', hi: 'गुड़हल', en: 'Hibiscus', e: '🌺', bg: '#FFE4E6', ac: '#BE123C', line: 'गुड़हल लाल रंग का बड़ा सुंदर फूल है!' },
+          { id: 'fl_tulip', hi: 'ट्यूलिप', en: 'Tulip', e: '🌷', bg: '#FCE7F3', ac: '#DB2777', line: 'ट्यूलिप कप के आकार का प्यारा फूल है!' },
+          { id: 'fl_marigold', hi: 'गेंदा', en: 'Marigold', e: '🌼', bg: '#FEF3C7', ac: '#D97706', line: 'गेंदे के पीले फूल से माला बनाई जाती है!' }
+        ]
+      }
+    };
+
+    const HINDI_NUMBERS = [
+      '', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस',
+      'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह', 'सोलह', 'सत्रह', 'अठारह', 'उन्नीस', 'बीस',
+      'इक्कीस', 'बाईस', 'तेईस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताईस', 'अट्ठाईस', 'उनतीस', 'तीस',
+      'इकतीस', 'बत्तीस', 'तैंतीस', 'चौंतीस', 'पैंतीस', 'छत्तीस', 'सैंतीस', 'अड़तीस', 'उनतालीस', 'चालीस',
+      'इकतालीस', 'बयालीस', 'तैंतालीस', 'चवालीस', 'पैंतालीस', 'छियालीस', 'सैंतालीस', 'अड़तालीस', 'उनचास', 'पचास',
+      'इक्यावन', 'बावन', 'तिरपन', 'चौवन', 'पचपन', 'छप्पन', 'सत्तावन', 'अट्ठावन', 'उनसठ', 'साठ',
+      'इकसठ', 'बासठ', 'तिरसठ', 'चौंसठ', 'पैंसठ', 'छियासठ', 'सड़सठ', 'अड़सठ', 'उनहत्तर', 'सत्तर',
+      'इकहत्तर', 'बहत्तर', 'तिहत्तर', 'चौहत्तर', 'पचहत्तर', 'छिहत्तर', 'सतहत्तर', 'अठहत्तर', 'उनासी', 'अस्सी',
+      'इक्यासी', 'बयासी', 'तिरासी', 'चौरासी', 'पचासी', 'छियासी', 'सतासी', 'अठासी', 'नवासी', 'नब्बे',
+      'इक्यानवे', 'बानवे', 'तिरानवे', 'चौरानवे', 'पचानवे', 'छियानवे', 'सत्तानवे', 'अट्ठानवे', 'निन्यानवे', 'सौ'
+    ];
+    const EN_ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const EN_TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    function numberToEnglish(n) {
+      if (n === 100) return 'One Hundred';
+      if (n < 20) return EN_ONES[n];
+      const t = Math.floor(n / 10), r = n % 10;
+      return r === 0 ? EN_TENS[t] : `${EN_TENS[t]}-${EN_ONES[r]}`;
+    }
+    const HI_MULT_WORDS = ['', 'एकम', 'दूनी', 'तिया', 'चौके', 'पंजे', 'छक्के', 'सत्ते', 'अठे', 'नवे', 'दहाई'];
+
+    // =========================================================================
+    //  3. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'madamji_pathshala_v2';
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { stars: 0, learned: {}, hwCompletedSheets: 0, hwSolved: 0, hwHistory: [], tablesPracticed: {} };
+    }
+    function saveProgress() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); } catch (e) {}
+    }
+
+    const state = {
+      screen: 'home',         // home | books | hindi | english | gk | count | reverse | tables | mathops | homework | stars
+      hindiFilter: 'swar',    // swar | vyanjan | words
+      hindiView: 'book',      // book | grid
+      hindiIndex: 0,
+      enView: 'book',
+      enIndex: 0,
+      gkCat: 'fruits',        // fruits | vegetables | flowers
+      gkIndex: 0,
+      gkView: 'book',
+      taughtIds: [],          // Strictly tracks what Madam Ji ALREADY taught in this session
+      checkData: null,        // Active 'समझ गए?' verification dialog state
+      countSelected: 1,
+      reverseSelected: 100,
+      tableNum: 2,
+      tableRow: 1,
+      tableLang: 'hi',
+      mathOpMode: 'add',      // add | sub | mul | div
+      mathQ: null,
+      hwSubject: 'mix',       // mix | hindi | english | math
+      hwActive: false,
+      hwItems: [],
+      hwIndex: 0,
+      hwScore: 0,
+      hwAnswered: null,
+      muted: false,
+      slow: true,
+      langMode: localStorage.getItem('madamji_lang_mode') || 'both', // hi | en | both
+      elVoiceId: localStorage.getItem('madamji_el_voice') || 'LuqP7aL2xycOjWn1nlOK',
+      elApiKey: localStorage.getItem('madamji_el_key') || '',
+      speaking: false,
+      autoPlay: false,
+      autoTimer: null,
+      speechTimers: [],
+      progress: loadProgress()
+    };
+    const elAudioCache = new Map();
+    let activeAudioEl = null;
+
+    // =========================================================================
+    //  4. SOUND & VOICE ENGINE ("मैडम जी")
+    // =========================================================================
+    let audioCtx = null;
+    function playChime(type = 'tap') {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+          osc.start(now); osc.stop(now + 0.46);
+        } else if (type === 'wrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(185, now + 0.1);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.07);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
+        }
+      } catch (e) {}
+    }
+
+    function clearSpeechTimers() {
+      state.speechTimers.forEach(t => clearTimeout(t));
+      state.speechTimers = [];
+    }
+
+    function setSpeakingUI(isSpeaking, bubbleText = null, langTag = 'HI') {
+      state.speaking = isSpeaking;
+      const phone = document.getElementById('phoneFrame');
+      if (phone) phone.classList.toggle('speaking', isSpeaking);
+      const speechText = document.getElementById('speechText');
+      const tag = document.getElementById('speechLangTag');
+      const btnLabel = document.getElementById('madamBtnLabel');
+      const btnSub = document.getElementById('madamBtnSub');
+      if (bubbleText && speechText) speechText.textContent = bubbleText;
+      if (tag) tag.textContent = langTag;
+      if (btnLabel) btnLabel.textContent = isSpeaking ? 'मैडम जी बोल रही हैं…' : 'मैडम जी बोलें';
+      if (btnSub) btnSub.textContent = isSpeaking ? 'ध्यान से सुनो बच्चे' : 'फिर से सुनने के लिए दबाएँ';
+    }
+
+    function stopSpeech() {
+      clearSpeechTimers();
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (e) {}
+        activeAudioEl = null;
+      }
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      setSpeakingUI(false);
+    }
+
+    function updateLangButtons() {
+      const btn = document.getElementById('langModeBtn');
+      if (btn) {
+        btn.textContent = state.langMode === 'hi' ? 'हिंदी' : state.langMode === 'en' ? 'EN' : 'HI+EN';
+        btn.className = 'btn-3d px-2 py-1.5 rounded-xl border-2 text-[10px] font-black text-white ' +
+          (state.langMode === 'hi' ? 'bg-orange-500 border-orange-700 shadow-[0_2px_0_#C2410C]' :
+           state.langMode === 'en' ? 'bg-blue-600 border-blue-800 shadow-[0_2px_0_#1D4ED8]' :
+           'bg-indigo-600 border-indigo-800 shadow-[0_2px_0_#3730A3]');
+      }
+      ['hi', 'en', 'both'].forEach(m => {
+        const el = document.getElementById('lm_' + m);
+        if (!el) return;
+        const on = state.langMode === m;
+        el.className = 'py-2 rounded-xl border-2 text-xs font-black ' +
+          (on ? 'bg-rose-600 border-rose-800 text-white shadow-[0_2px_0_#9F1239]' : 'bg-white border-slate-200 text-slate-700');
+      });
+    }
+
+    function setLangMode(mode) {
+      playChime('tap');
+      state.langMode = mode;
+      try { localStorage.setItem('madamji_lang_mode', mode); } catch (e) {}
+      state.tableLang = mode === 'en' ? 'en' : 'hi';
+      updateLangButtons();
+      render();
+      const greet = mode === 'en' ? 'Language set to English!' : mode === 'hi' ? 'अब मैडम जी सिर्फ़ हिंदी में पढ़ाएँगी!' : 'अब हिंदी और इंग्लिश दोनों में पढ़ाई होगी!';
+      speakSequence([{ text: greet, lang: mode === 'en' ? 'en-IN' : 'hi-IN', visualMs: 1500 }], greet, mode.toUpperCase());
+    }
+
+    function cycleLangMode() {
+      const order = ['both', 'hi', 'en'];
+      const next = order[(order.indexOf(state.langMode) + 1) % order.length];
+      setLangMode(next);
+    }
+
+    function openVoiceModal() {
+      playChime('tap');
+      const vIn = document.getElementById('elVoiceIdInput');
+      const kIn = document.getElementById('elApiKeyInput');
+      if (vIn) vIn.value = state.elVoiceId || 'LuqP7aL2xycOjWn1nlOK';
+      if (kIn) kIn.value = state.elApiKey || '';
+      updateLangButtons();
+      document.getElementById('voiceModal').classList.remove('hidden');
+    }
+
+    function saveVoiceSettings(testNow = false) {
+      const vIn = document.getElementById('elVoiceIdInput');
+      const kIn = document.getElementById('elApiKeyInput');
+      const status = document.getElementById('elStatusMsg');
+      state.elVoiceId = (vIn && vIn.value.trim()) || 'LuqP7aL2xycOjWn1nlOK';
+      state.elApiKey = (kIn && kIn.value.trim()) || '';
+      try {
+        localStorage.setItem('madamji_el_voice', state.elVoiceId);
+        if (state.elApiKey) localStorage.setItem('madamji_el_key', state.elApiKey);
+        else localStorage.removeItem('madamji_el_key');
+      } catch (e) {}
+      elAudioCache.clear();
+      if (status) {
+        status.textContent = state.elApiKey
+          ? `सेव हो गया! Voice ID: ${state.elVoiceId} (टेस्ट हो रहा है…)`
+          : 'API Key खाली है — ब्राउज़र की बिल्ट-इन आवाज़ चलेगी।';
+      }
+      if (testNow) {
+        const msg = state.langMode === 'en'
+          ? 'Hello child! I am your Madam Ji. Let us learn together!'
+          : 'नमस्ते प्यारे बच्चे! मैं हूँ तुम्हारी मैडम जी। चलो मिलकर पढ़ते हैं!';
+        speakSequence([{ text: msg, lang: state.langMode === 'en' ? 'en-IN' : 'hi-IN', visualMs: 2200 }], msg, state.langMode.toUpperCase());
+      }
+    }
+
+    function clearElevenKey() {
+      state.elApiKey = '';
+      try { localStorage.removeItem('madamji_el_key'); } catch (e) {}
+      const kIn = document.getElementById('elApiKeyInput');
+      if (kIn) kIn.value = '';
+      const status = document.getElementById('elStatusMsg');
+      if (status) status.textContent = 'API Key हटा दी गई है। अभी ब्राउज़र की आवाज़ चालू है।';
+      playChime('tap');
+    }
+
+    async function tryPlayElevenLabs(segments, onDone) {
+      if (!state.elApiKey || !state.elVoiceId || state.muted) return false;
+      const fullText = segments.map(s => s.text).join(' ... ');
+      const cacheKey = `${state.elVoiceId}|${state.slow ? 's' : 'n'}|${fullText}`;
+      try {
+        let blobUrl = elAudioCache.get(cacheKey);
+        if (!blobUrl) {
+          const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(state.elVoiceId)}`, {
+            method: 'POST',
+            headers: {
+              'xi-api-key': state.elApiKey,
+              'Content-Type': 'application/json',
+              'Accept': 'audio/mpeg'
+            },
+            body: JSON.stringify({
+              text: fullText,
+              model_id: 'eleven_multilingual_v2',
+              voice_settings: {
+                stability: 0.55,
+                similarity_boost: 0.80,
+                speed: state.slow ? 0.85 : 1.0
+              }
+            })
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const blob = await resp.blob();
+          blobUrl = URL.createObjectURL(blob);
+          elAudioCache.set(cacheKey, blobUrl);
+        }
+        const audio = new Audio(blobUrl);
+        activeAudioEl = audio;
+        audio.onended = () => {
+          if (activeAudioEl === audio) activeAudioEl = null;
+          clearSpeechTimers(); setSpeakingUI(false);
+          if (onDone) onDone();
+        };
+        audio.onerror = () => {
+          if (activeAudioEl === audio) activeAudioEl = null;
+          clearSpeechTimers(); setSpeakingUI(false);
+        };
+        const st = document.getElementById('elStatusMsg');
+        if (st) st.textContent = `✅ ElevenLabs (${state.elVoiceId}) से असली आवाज़ चल रही है!`;
+        await audio.play();
+        return true;
+      } catch (e) {
+        const st = document.getElementById('elStatusMsg');
+        if (st) st.textContent = '⚠️ ElevenLabs अभी इस प्रीव्यू में उपलब्ध नहीं (CSP/Key/CORS) — ब्राउज़र आवाज़ चल रही है।';
+        return false;
+      }
+    }
+
+    function pickVoice(langPrefix) {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const exact = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix.toLowerCase()));
+        if (exact) return exact;
+        if (langPrefix === 'en-IN') return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+        return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi')) || null;
+      } catch (e) { return null; }
+    }
+
+    function speakSequence(segments, displayBubble, langTag = 'HI', onDone = null) {
+      stopSpeech();
+      setSpeakingUI(true, displayBubble, langTag);
+
+      // Run visual cues (like A-P-P-L-E spelling tile highlight)
+      let visualOffset = 0;
+      segments.forEach(seg => {
+        if (seg.onStart) {
+          const vt = setTimeout(() => seg.onStart(), visualOffset);
+          state.speechTimers.push(vt);
+        }
+        visualOffset += seg.visualMs || 700;
+      });
+
+      // Attempt ElevenLabs real Voice ID playback first if user configured a local API key
+      if (state.elApiKey && !state.muted) {
+        tryPlayElevenLabs(segments, onDone).then(played => {
+          if (!played) playBrowserTTSFallback(segments, visualOffset, onDone);
+        });
+        return;
+      }
+
+      playBrowserTTSFallback(segments, visualOffset, onDone);
+    }
+
+    function playBrowserTTSFallback(segments, visualOffset, onDone) {
+      const hasTTS = ('speechSynthesis' in window) && !state.muted;
+      if (!hasTTS) {
+        const endT = setTimeout(() => { setSpeakingUI(false); if (onDone) onDone(); }, visualOffset + 180);
+        state.speechTimers.push(endT);
+        return;
+      }
+      let finished = 0, doneFlag = false;
+      const rate = state.slow ? 0.80 : 1.0;
+      const safeT = setTimeout(() => {
+        if (!doneFlag) { doneFlag = true; setSpeakingUI(false); if (onDone) onDone(); }
+      }, visualOffset + 3200);
+      state.speechTimers.push(safeT);
+
+      try {
+        segments.forEach(seg => {
+          const u = new SpeechSynthesisUtterance(seg.text);
+          u.lang = seg.lang || 'hi-IN';
+          const v = pickVoice(u.lang);
+          if (v) u.voice = v;
+          u.rate = seg.rate || rate;
+          u.pitch = seg.pitch || 1.08;
+          u.onstart = () => { if (seg.onStart) seg.onStart(); };
+          u.onend = u.onerror = () => {
+            finished++;
+            if (finished === segments.length && !doneFlag) {
+              doneFlag = true; clearSpeechTimers(); setSpeakingUI(false); if (onDone) onDone();
+            }
+          };
+          window.speechSynthesis.speak(u);
+        });
+      } catch (e) {}
+    }
+
+    function stopAutoPlay() {
+      state.autoPlay = false;
+      if (state.autoTimer) { clearTimeout(state.autoTimer); state.autoTimer = null; }
+      const btn = document.getElementById('autoPlayBtn');
+      if (btn) {
+        btn.textContent = '▶';
+        btn.classList.remove('bg-rose-500', 'border-rose-700');
+        btn.classList.add('bg-emerald-500', 'border-emerald-700');
+      }
+    }
+
+    function toggleAutoPlay() {
+      if (state.autoPlay) { stopAutoPlay(); stopSpeech(); return; }
+      state.autoPlay = true;
+      const btn = document.getElementById('autoPlayBtn');
+      if (btn) {
+        btn.textContent = '❚❚';
+        btn.classList.remove('bg-emerald-500', 'border-emerald-700');
+        btn.classList.add('bg-rose-500', 'border-rose-700');
+      }
+      runAutoPlayStep();
+    }
+
+    function runAutoPlayStep() {
+      if (!state.autoPlay) return;
+      speakCurrentItem(() => {
+        if (!state.autoPlay) return;
+        state.autoTimer = setTimeout(() => {
+          if (!state.autoPlay) return;
+          if (state.screen === 'tables') {
+            if (state.tableRow < 10) {
+              state.tableRow++;
+              renderTablesRowsHighlight();
+              runAutoPlayStep();
+            } else {
+              stopAutoPlay();
+              earnStar('table_' + state.tableNum);
+              launchConfetti();
+            }
+          } else {
+            stepItem(1, true);
+            runAutoPlayStep();
+          }
+        }, 550);
+      });
+    }
+
+    function earnStar(key) {
+      if (!state.progress.learned[key]) {
+        state.progress.learned[key] = true;
+        state.progress.stars++;
+        saveProgress();
+      }
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      const colors = ['#E11D48', '#F59E0B', '#10B981', '#2563EB', '#8B5CF6', '#F97316'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = (8 + Math.random() * 84) + '%';
+        el.style.top = (10 + Math.random() * 26) + '%';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    // =========================================================================
+    //  5. NAVIGATION & CHROME
+    // =========================================================================
+    function closeVoiceModal() { playChime('tap'); document.getElementById('voiceModal').classList.add('hidden'); }
+
+    function getHindiList() {
+      if (state.hindiFilter === 'swar') return HINDI_SWAR;
+      if (state.hindiFilter === 'vyanjan') return HINDI_VYANJAN;
+      return HINDI_WORDS;
+    }
+
+    function openScreen(screen) {
+      playChime('tap'); stopAutoPlay(); stopSpeech();
+      state.screen = screen;
+      if (screen === 'mathops' && !state.mathQ) state.mathQ = makeMathQuestion(state.mathOpMode);
+      render();
+      document.getElementById('appMain').scrollTop = 0;
+    }
+    function goHome() { openScreen('home'); }
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById('muteBtn').textContent = state.muted ? '🔇' : '🔊';
+      if (state.muted) stopSpeech(); else playChime('tap');
+    }
+    function toggleSpeed() {
+      state.slow = !state.slow;
+      document.getElementById('speedBtn').textContent = state.slow ? '🐢' : '🐇';
+      playChime('tap');
+    }
+
+    function updateChrome() {
+      const backBtn = document.getElementById('backBtn');
+      const titleEl = document.getElementById('headerTitle');
+      const subEl = document.getElementById('headerSubtitle');
+      const dock = document.getElementById('madamDock');
+      const isEn = state.langMode === 'en';
+
+      const meta = {
+        home:     [isEn ? 'Madam Ji School' : 'मैडम जी पाठशाला', isEn ? 'Learn Hindi, English & Math' : 'शुरू से होशियार • हिंदी, इंग्लिश, मैथ', false, false],
+        books:    [isEn ? 'All Subjects' : 'सभी विषय', isEn ? 'Step-by-step learning' : 'लेवल-बाय-लेवल सीखो', false, false],
+        hindi:    [isEn ? 'Hindi Letters' : 'हिंदी (अ–ज्ञ और शब्द)', isEn ? 'Tap & listen carefully' : 'लेवल 1 व 2 • पहले पढ़ो, फिर सवाल', true, true],
+        english:  ['English A–Z', isEn ? 'Spelling & Hindi meaning' : 'स्पेलिंग व हिंदी अर्थ सहित', true, true],
+        gk:       [GK_DATA[state.gkCat].title, isEn ? 'Teach first, then quiz!' : 'पहले मैडम जी पढ़ाएँगी, फिर पूछेंगी!', true, true],
+        count:    [isEn ? 'Counting 1–100' : 'सीधी गिनती 1–100', isEn ? 'Listen and repeat' : 'एक से सौ तक बोल-बोलकर', true, true],
+        reverse:  [isEn ? 'Reverse 100–1' : 'उलटी गिनती 100–1', '100, 99, 98… → 1', true, true],
+        tables:   [isEn ? `Table of ${state.tableNum}` : `पहाड़ा ${state.tableNum} का`, isEn ? 'Tables 2 to 20' : '2 से 20 तक बोलकर याद करें', true, true],
+        mathops:  [isEn ? 'Math Practice (+ − × ÷)' : 'मैथ अभ्यास (+ − × ÷)', isEn ? 'Easy sums for kids' : 'आसान सवाल • बोलकर सीखो', true, false],
+        homework: [isEn ? 'Homework Anytime' : 'आज का होमवर्क', isEn ? 'Do it whenever you like!' : 'जब मन तब करो — कोई जल्दबाज़ी नहीं!', true, false],
+        stars:    [isEn ? 'My Stars' : 'मेरे सितारे', isEn ? 'Rewards & Progress' : 'मेहनत, होमवर्क और इनाम', false, false]
+      }[state.screen] || ['मैडम जी पाठशाला', 'शुरू से होशियार', false, false];
+
+      titleEl.textContent = meta[0];
+      subEl.textContent = meta[1];
+      backBtn.classList.toggle('hidden', !meta[2]);
+      dock.classList.toggle('hidden', !meta[3]);
+
+      const activeTab = ['hindi', 'english', 'gk', 'count', 'reverse', 'tables', 'mathops'].includes(state.screen) ? 'books' : state.screen;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.classList.toggle('bg-rose-100', isActive);
+        btn.classList.toggle('text-rose-800', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      const mini = document.getElementById('dockMadamMini');
+      if (mini && !mini.innerHTML.trim()) mini.innerHTML = getMadamSVG(32);
+
+      const hwBadge = document.getElementById('hwBadge');
+      if (hwBadge) hwBadge.classList.toggle('hidden', state.progress.hwCompletedSheets > 0);
+      updateLangButtons();
+    }
+
+    // =========================================================================
+    //  6. SPEAKING ACTIONS (Respects HI / EN / HI+EN Language Toggle)
+    // =========================================================================
+    function recordTaught(id) {
+      if (!state.taughtIds.includes(id)) state.taughtIds.push(id);
+    }
+
+    function speakCurrentItem(onDone = null) {
+      const lm = state.langMode;
+      if (state.screen === 'hindi') {
+        const list = getHindiList();
+        const item = list[state.hindiIndex];
+        if (state.hindiFilter === 'words') {
+          earnStar('hwrd_' + item.w);
+          recordTaught('hwrd_' + item.w);
+          const segs = item.parts.map(p => ({ text: p, lang: 'hi-IN', visualMs: 550 }));
+          segs.push({ text: lm === 'en' ? `Together it is ${item.w}, meaning ${item.mean}` : `मिलाकर बना ${item.w}`, lang: lm === 'en' ? 'en-IN' : 'hi-IN', visualMs: 1200 });
+          speakSequence(segs, `${item.parts.join(' + ')} = ${item.w}`, lm.toUpperCase(), onDone);
+        } else {
+          earnStar('hi_' + item.l);
+          recordTaught('hi_' + item.l);
+          if (lm === 'en') {
+            speakSequence([{ text: `${item.l} for ${item.en}`, lang: 'en-IN', visualMs: 1200 }], `${item.l} — ${item.en}`, 'EN', onDone);
+          } else {
+            const phrase = item.w === 'खाली' ? `${item.l} खाली! बच्चों बजाओ ताली!` : `${item.l} से ${item.w}! ${item.line}`;
+            speakSequence([
+              { text: `${item.l} से ${item.w}`, lang: 'hi-IN', visualMs: 1050 },
+              { text: lm === 'both' ? `${item.line} ... In English, ${item.en}` : item.line, lang: 'hi-IN', visualMs: 1700 }
+            ], lm === 'both' ? `${item.l} से ${item.w} (${item.en})` : phrase, lm.toUpperCase(), onDone);
+          }
+        }
+      } else if (state.screen === 'english') {
+        const item = ENGLISH_AZ[state.enIndex];
+        earnStar('en_' + item.l);
+        recordTaught('en_' + item.l);
+        const chars = item.w.replace(/\s+/g, '').toUpperCase().split('');
+        const segs = [{ text: `${item.l} for ${item.w}`, lang: 'en-IN', visualMs: 1100, onStart: () => highlightSpell(-1) }];
+        chars.forEach((ch, idx) => segs.push({ text: ch, lang: 'en-IN', visualMs: 360, rate: 0.92, onStart: () => highlightSpell(idx) }));
+        segs.push({ text: item.w, lang: 'en-IN', visualMs: 650, onStart: () => highlightSpell(-1) });
+        if (lm !== 'en') segs.push({ text: `${item.pron} माने ${item.hi}`, lang: 'hi-IN', visualMs: 1200, onStart: () => highlightSpell(-1) });
+        speakSequence(segs, lm === 'en' ? `${item.l} for ${item.w} • ${chars.join('-')}` : `${item.l} for ${item.w} • ${chars.join('-')} • ${item.pron} माने ${item.hi}`, lm.toUpperCase(), onDone);
+      } else if (state.screen === 'gk') {
+        const cat = GK_DATA[state.gkCat];
+        const item = cat.items[state.gkIndex];
+        earnStar(item.id);
+        recordTaught(item.id);
+        if (lm === 'en') {
+          speakSequence([{ text: `${item.en}! In Hindi we call it ${item.hi}.`, lang: 'en-IN', visualMs: 1600 }], `${item.en} (${item.hi})`, 'EN', onDone);
+        } else if (lm === 'hi') {
+          speakSequence([{ text: `${item.hi}! ${item.line}`, lang: 'hi-IN', visualMs: 1900 }], `${item.hi} — ${item.line}`, 'HI', onDone);
+        } else {
+          speakSequence([
+            { text: `${item.hi}! इंग्लिश में कहते हैं ${item.en}`, lang: 'hi-IN', visualMs: 1300 },
+            { text: item.line, lang: 'hi-IN', visualMs: 1700 }
+          ], `${item.hi} (${item.en}) — ${item.line}`, 'HI + EN', onDone);
+        }
+      } else if (state.screen === 'count' || state.screen === 'reverse') {
+        const isRev = state.screen === 'reverse';
+        const n = isRev ? state.reverseSelected : state.countSelected;
+        earnStar((isRev ? 'rev_' : 'num_') + n);
+        if (lm === 'hi') {
+          speakSequence([{ text: HINDI_NUMBERS[n], lang: 'hi-IN', visualMs: 900 }], `${n} — ${HINDI_NUMBERS[n]}`, 'HI', onDone);
+        } else if (lm === 'en') {
+          speakSequence([{ text: numberToEnglish(n), lang: 'en-IN', visualMs: 900 }], `${n} — ${numberToEnglish(n)}`, 'EN', onDone);
+        } else {
+          speakSequence([
+            { text: HINDI_NUMBERS[n], lang: 'hi-IN', visualMs: 800 },
+            { text: numberToEnglish(n), lang: 'en-IN', visualMs: 850 }
+          ], `${isRev ? 'उलटी गिनती: ' : ''}${n} — ${HINDI_NUMBERS[n]} (${numberToEnglish(n)})`, 'HI + EN', onDone);
+        }
+      } else if (state.screen === 'tables') {
+        const t = state.tableNum, r = state.tableRow, ans = t * r;
+        const hi = `${HINDI_NUMBERS[t]} ${HI_MULT_WORDS[r]} ${HINDI_NUMBERS[ans]}`;
+        const en = `${t} times ${r} is ${ans}`;
+        earnStar(`tbl_${t}_${r}`);
+        state.progress.tablesPracticed[t] = true; saveProgress();
+        if (state.tableLang === 'hi') speakSequence([{ text: hi, lang: 'hi-IN', visualMs: 1300 }], `${t} × ${r} = ${ans} (${hi})`, 'HI', onDone);
+        else speakSequence([{ text: en, lang: 'en-IN', visualMs: 1300 }], `${t} × ${r} = ${ans} (${en})`, 'EN', onDone);
+      }
+    }
+
+    function highlightSpell(idx) {
+      document.querySelectorAll('.spell-tile').forEach((el, i) => el.classList.toggle('spelling-active', i === idx));
+    }
+
+    function stepItem(delta, fromAuto = false) {
+      if (!fromAuto) { stopAutoPlay(); playChime('tap'); }
+      if (state.screen === 'hindi') {
+        const list = getHindiList();
+        state.hindiIndex = (state.hindiIndex + delta + list.length) % list.length;
+        renderHindi();
+      } else if (state.screen === 'english') {
+        state.enIndex = (state.enIndex + delta + ENGLISH_AZ.length) % ENGLISH_AZ.length;
+        renderEnglish();
+      } else if (state.screen === 'gk') {
+        const list = GK_DATA[state.gkCat].items;
+        state.gkIndex = (state.gkIndex + delta + list.length) % list.length;
+        renderGK();
+      } else if (state.screen === 'count') {
+        state.countSelected = Math.min(100, Math.max(1, state.countSelected + delta));
+        renderCount(false);
+      } else if (state.screen === 'reverse') {
+        state.reverseSelected = Math.min(100, Math.max(1, state.reverseSelected - delta));
+        renderCount(true);
+      } else if (state.screen === 'tables') {
+        state.tableRow = Math.min(10, Math.max(1, state.tableRow + delta));
+        renderTablesRowsHighlight();
+      }
+      if (!fromAuto) speakCurrentItem();
+    }
+
+    // =========================================================================
+    //  7. SCREENS
+    // =========================================================================
+    function render() {
+      updateChrome();
+      const main = document.getElementById('appMain');
+      if (state.screen === 'home') renderHome(main);
+      else if (state.screen === 'books') renderBooks(main);
+      else if (state.screen === 'hindi') renderHindi(main);
+      else if (state.screen === 'english') renderEnglish(main);
+      else if (state.screen === 'gk') renderGK(main);
+      else if (state.screen === 'count') renderCount(false, main);
+      else if (state.screen === 'reverse') renderCount(true, main);
+      else if (state.screen === 'tables') renderTables(main);
+      else if (state.screen === 'mathops') renderMathOps(main);
+      else if (state.screen === 'homework') renderHomework(main);
+      else if (state.screen === 'stars') renderStars(main);
+    }
+
+    function greetMadam() {
+      playChime('tap');
+      speakSequence([
+        { text: 'नमस्ते प्यारे बच्चे! मैं हूँ तुम्हारी मैडम जी। आज हिंदी, इंग्लिश या मैथ में से क्या पढ़ना है? पढ़ाई के बाद कभी भी अपना होमवर्क भी कर सकते हो!', lang: 'hi-IN', visualMs: 3600 }
+      ], 'नमस्ते बच्चे! क्या पढ़ना है?', 'HI');
+    }
+
+    function renderHome(main) {
+      const learnedCount = Object.keys(state.progress.learned).length;
+      const pct = Math.min(100, Math.round((learnedCount / 200) * 100));
+
+      main.innerHTML = `
+        <div class="space-y-3.5 pop-in pb-2">
+          <!-- Talking Madam Ji Welcome Hero -->
+          <button onclick="greetMadam()" class="btn-3d w-full text-left rounded-3xl bg-gradient-to-br from-[#FFE4E6] to-[#FFF1F2] border-2 border-[#FDA4AF] shadow-[0_5px_0_#F43F5E] p-3.5 flex items-center gap-3">
+            <div class="shrink-0 drop-shadow-sm">${getMadamSVG(68)}</div>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">मैडम जी</span>
+                <span class="text-[11px] font-bold text-rose-700">🔊 टैप करो</span>
+              </div>
+              <div class="text-[15px] font-black text-slate-800 leading-snug">नमस्ते बच्चे! आज क्या सीखें?</div>
+              <div class="text-[11px] font-semibold text-rose-900/80">कमज़ोर से कमज़ोर बच्चे के लिए आसान पढ़ाई</div>
+            </div>
+          </button>
+
+          <!-- ON-DEMAND HOMEWORK CALLOUT (Anytime!) -->
+          <button onclick="openScreen('homework')" class="btn-3d w-full rounded-3xl bg-gradient-to-r from-indigo-600 to-violet-600 border-2 border-indigo-800 shadow-[0_5px_0_#3730A3] p-3.5 text-left text-white flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📝</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-black leading-tight">आज का होमवर्क</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-300 text-amber-950 text-[9px] font-black">जब मन तब</span>
+                </div>
+                <div class="text-[11px] font-semibold text-indigo-100 mt-0.5">
+                  ${state.progress.hwCompletedSheets > 0 ? `${state.progress.hwCompletedSheets} शीट पूरी! एक और करें` : 'अभी पढ़ाई की? अभी तुरंत अभ्यास करो!'}
+                </div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white text-indigo-700 text-xs font-black shrink-0">करो →</span>
+          </button>
+
+          <!-- Stars Progress Bar -->
+          <div class="bg-white rounded-2xl border-2 border-[#F1E5CE] px-3 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xl">⭐</span>
+              <div class="min-w-0">
+                <div class="text-xs font-black text-slate-800">${state.progress.stars} सितारे • ${state.progress.hwSolved} होमवर्क सवाल</div>
+                <div class="text-[10px] font-semibold text-slate-500">शुरू से होशियार बनने का सफ़र</div>
+              </div>
+            </div>
+            <div class="w-16 shrink-0">
+              <div class="h-2 bg-amber-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full" style="width:${Math.max(6, pct)}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Main Subjects (Zero to Hero) -->
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-slate-800">तीनों मुख्य विषय</h2>
+            <span class="text-[11px] font-bold text-slate-500">लेवल 1 → 4</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openScreen('hindi')" class="btn-3d rounded-3xl bg-gradient-to-b from-orange-400 to-orange-500 border-2 border-orange-700 shadow-[0_5px_0_#C2410C] p-3 text-left text-white flex flex-col justify-between min-h-[124px]">
+              <div class="flex items-start justify-between">
+                <span class="text-3xl font-black leading-none">अ</span>
+                <span class="text-2xl">🍎</span>
+              </div>
+              <div>
+                <div class="text-[15px] font-black">हिंदी</div>
+                <div class="text-[10px] font-bold text-orange-100">अ–ज्ञ + शब्द जोड़ (क+ल=कल)</div>
+              </div>
+            </button>
+
+            <button onclick="openScreen('english')" class="btn-3d rounded-3xl bg-gradient-to-b from-blue-500 to-blue-600 border-2 border-blue-800 shadow-[0_5px_0_#1D4ED8] p-3 text-left text-white flex flex-col justify-between min-h-[124px]">
+              <div class="flex items-start justify-between">
+                <span class="text-3xl font-black leading-none">A</span>
+                <span class="text-2xl">🔤</span>
+              </div>
+              <div>
+                <div class="text-[15px] font-black">English</div>
+                <div class="text-[10px] font-bold text-blue-100">A–Z, स्पेलिंग + हिंदी अर्थ</div>
+              </div>
+            </button>
+
+            <button onclick="openScreen('count')" class="btn-3d rounded-3xl bg-gradient-to-b from-emerald-500 to-emerald-600 border-2 border-emerald-800 shadow-[0_5px_0_#047857] p-3 text-left text-white flex flex-col justify-between min-h-[114px]">
+              <div class="flex items-start justify-between">
+                <span class="text-xl font-black leading-none">1–100</span>
+                <span class="text-2xl">🔢</span>
+              </div>
+              <div>
+                <div class="text-[14px] font-black">सीधी गिनती</div>
+                <div class="text-[10px] font-bold text-emerald-100">एक से सौ तक</div>
+              </div>
+            </button>
+
+            <button onclick="openScreen('reverse')" class="btn-3d rounded-3xl bg-gradient-to-b from-rose-500 to-rose-600 border-2 border-rose-800 shadow-[0_5px_0_#BE123C] p-3 text-left text-white flex flex-col justify-between min-h-[114px]">
+              <div class="flex items-start justify-between">
+                <span class="text-xl font-black leading-none">100–1</span>
+                <span class="text-2xl">🚀</span>
+              </div>
+              <div>
+                <div class="text-[14px] font-black">उलटी गिनती</div>
+                <div class="text-[10px] font-bold text-rose-100">100, 99, 98… से 1</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openScreen('tables')" class="btn-3d rounded-2xl bg-teal-600 border-2 border-teal-800 shadow-[0_4px_0_#0F766E] p-3 text-left text-white">
+              <div class="text-xl font-black leading-none mb-1">2–20 ×</div>
+              <div class="text-xs font-black">पहाड़े (Tables)</div>
+              <div class="text-[10px] font-semibold text-teal-100">बोलकर याद करें</div>
+            </button>
+            <button onclick="openScreen('mathops')" class="btn-3d rounded-2xl bg-amber-500 border-2 border-amber-700 shadow-[0_4px_0_#B45309] p-3 text-left text-white">
+              <div class="text-xl font-black leading-none mb-1">+ − × ÷</div>
+              <div class="text-xs font-black">जोड़, घटाव, गुणा, भाग</div>
+              <div class="text-[10px] font-semibold text-amber-100">आसान मैथ अभ्यास</div>
+            </button>
+          </div>
+
+          <!-- Fruits, Vegetables & Flowers (Teach First -> Ask 'समझ गए?') -->
+          <button onclick="openGK('fruits')" class="btn-3d w-full rounded-3xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 border-2 border-rose-800 shadow-[0_5px_0_#9F1239] p-3.5 text-left text-white flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="text-2xl flex items-center -space-x-1 shrink-0"><span>🍎</span><span>🥕</span><span>🌸</span></div>
+              <div class="min-w-0">
+                <div class="text-sm font-black leading-tight">फल, सब्ज़ी और फूल</div>
+                <div class="text-[11px] font-bold text-rose-100 mt-0.5">मैडम जी पहले पढ़ाएँगी → फिर पूछेंगी!</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-white/90 text-rose-700 text-xs font-black shrink-0">सीखो →</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderBooks(main) {
+      main.innerHTML = `
+        <div class="space-y-3 pop-in pb-2">
+          <div class="text-xs font-bold text-slate-500 px-1">लेवल 1 से शुरू करो और धीरे-धीरे आगे बढ़ो:</div>
+          ${[
+            ['फल, सब्ज़ी और फूल (पहले पढ़ो)', 'सेब, आम, आलू, टमाटर, गुलाब, कमल — फिर सवाल!', '🌸', 'gk', 'bg-pink-50 border-pink-300 text-pink-900'],
+            ['हिंदी (लेवल 1 & 2)', 'अ–ज्ञ वर्णमाला, चित्र और क+ल=कल जैसे शब्द जोड़', 'अ', 'hindi', 'bg-orange-50 border-orange-300 text-orange-900'],
+            ['English (लेवल 1 & 2)', 'A–Z डिक्शनरी, एक-एक अक्षर स्पेलिंग व हिंदी अर्थ', 'A', 'english', 'bg-blue-50 border-blue-300 text-blue-900'],
+            ['सीधी गिनती (लेवल 1)', '1 से 100 तक हिंदी और English में बोलकर', '123', 'count', 'bg-emerald-50 border-emerald-300 text-emerald-900'],
+            ['उलटी गिनती (लेवल 1)', '100, 99, 98… से 1 तक रॉकेट गिनती', '99', 'reverse', 'bg-rose-50 border-rose-300 text-rose-900'],
+            ['पहाड़े 2–20 (लेवल 2)', 'हर लाइन टैप करें या पूरा पहाड़ा सुनें', '×', 'tables', 'bg-teal-50 border-teal-300 text-teal-900'],
+            ['जोड़, घटाव, गुणा, भाग (लेवल 3)', 'छोटे बच्चों के लिए आसान गणित अभ्यास', '±', 'mathops', 'bg-amber-50 border-amber-300 text-amber-900'],
+            ['आज का होमवर्क (लेवल 4)', 'जब मन तब करो — 5 मज़ेदार सवालों की शीट', '📝', 'homework', 'bg-indigo-50 border-indigo-300 text-indigo-900']
+          ].map(([t, d, ic, scr, cls]) => `
+            <button onclick="openScreen('${scr}')" class="btn-3d w-full rounded-2xl border-2 p-3 flex items-center gap-3 text-left shadow-[0_3px_0_rgba(0,0,0,0.06)] ${cls}">
+              <span class="w-12 h-12 rounded-2xl bg-white/85 flex items-center justify-center text-xl font-black shrink-0">${ic}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-black">${t}</div>
+                <div class="text-[11px] font-semibold opacity-80 leading-snug">${d}</div>
+              </div>
+              <span class="font-black text-base opacity-60">→</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    //  HINDI (स्वर अ–अः, व्यंजन क–ज्ञ, शब्द जोड़ क+ल=कल)
+    // -------------------------------------------------------------------------
+    function setHindiFilter(f) { playChime('tap'); stopAutoPlay(); stopSpeech(); state.hindiFilter = f; state.hindiIndex = 0; renderHindi(); }
+    function setHindiView(v) { playChime('tap'); stopAutoPlay(); state.hindiView = v; renderHindi(); }
+    function selectHindi(idx) { playChime('tap'); state.hindiIndex = idx; state.hindiView = 'book'; renderHindi(); speakCurrentItem(); }
+
+    function renderHindi(main = document.getElementById('appMain')) {
+      const list = getHindiList();
+      if (state.hindiIndex >= list.length) state.hindiIndex = 0;
+      const item = list[state.hindiIndex];
+
+      const topBar = `
+        <div class="flex items-center justify-between gap-1.5 mb-3">
+          <div class="flex items-center gap-1 bg-white p-1 rounded-2xl border border-[#F1E5CE] overflow-x-auto">
+            ${[['swar','अ–अः'],['vyanjan','क–ज्ञ'],['words','शब्द जोड़']].map(([k, lbl]) => `
+              <button onclick="setHindiFilter('${k}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap ${state.hindiFilter === k ? 'bg-orange-500 text-white' : 'text-slate-600'}">${lbl}</button>
+            `).join('')}
+          </div>
+          ${state.hindiFilter !== 'words' ? `
+            <button onclick="setHindiView('${state.hindiView === 'book' ? 'grid' : 'book'}')" class="btn-3d px-2.5 py-2 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] text-[11px] font-black text-slate-700 shrink-0">
+              ${state.hindiView === 'book' ? '⊞ चार्ट' : '📖 किताब'}
+            </button>` : ''}
+        </div>
+      `;
+
+      if (state.hindiFilter === 'words') {
+        main.innerHTML = topBar + `
+          <div class="space-y-3 pop-in">
+            <div onclick="speakCurrentItem()" class="cursor-pointer rounded-[28px] border-4 shadow-[0_7px_0_rgba(0,0,0,0.08)] p-4 text-center" style="background:${item.bg}; border-color:${item.ac};">
+              <div class="flex items-center justify-between text-xs font-black mb-2" style="color:${item.ac}">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/80">लेवल 2 • ${state.hindiIndex + 1}/${list.length}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/80">🔊 सुनो</span>
+              </div>
+              <div class="text-6xl my-2 float-slow">${item.e}</div>
+              <div class="flex items-center justify-center gap-1.5 my-3 flex-wrap">
+                ${item.parts.map((p, i) => `
+                  <span class="w-12 h-12 rounded-2xl bg-white border-2 border-slate-300 flex items-center justify-center text-2xl font-black text-slate-800 shadow-sm">${p}</span>
+                  ${i < item.parts.length - 1 ? `<span class="text-xl font-black" style="color:${item.ac}">+</span>` : ''}
+                `).join('')}
+                <span class="text-xl font-black" style="color:${item.ac}">=</span>
+                <span class="px-4 h-12 rounded-2xl text-white flex items-center justify-center text-2xl font-black shadow" style="background:${item.ac}">${item.w}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-600 bg-white/80 inline-block px-3 py-1 rounded-xl">${item.mean}</div>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+              ${list.map((it, i) => `
+                <button onclick="selectHindi(${i})" class="shrink-0 px-3 h-10 rounded-xl font-black text-sm border-2 ${i === state.hindiIndex ? 'bg-orange-500 text-white border-orange-700' : 'bg-white text-slate-700 border-[#E9D8B8]'}">${it.w}</button>
+              `).join('')}
+            </div>
+            <button onclick="startHomework('hindi')" class="btn-3d w-full py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-xs font-black">
+              📝 अभी हिंदी होमवर्क करो →
+            </button>
+          </div>
+        `;
+        setSpeakingUI(state.speaking, `${item.parts.join(' + ')} = ${item.w}`, 'HI');
+        return;
+      }
+
+      if (state.hindiView === 'grid') {
+        main.innerHTML = topBar + `
+          <div class="grid grid-cols-4 gap-2 pb-2 pop-in">
+            ${list.map((it, i) => `
+              <button onclick="selectHindi(${i})" class="btn-3d rounded-2xl p-2 flex flex-col items-center border-2" style="background:${it.bg}; border-color:${it.ac}55;">
+                <span class="text-2xl font-black" style="color:${it.ac}">${it.l}</span>
+                <span class="text-lg leading-none my-0.5">${it.e}</span>
+                <span class="text-[10px] font-bold text-slate-700 truncate w-full text-center">${it.w}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = topBar + `
+        <div class="space-y-3 pop-in">
+          <div onclick="speakCurrentItem()" class="cursor-pointer rounded-[28px] border-4 shadow-[0_7px_0_rgba(0,0,0,0.08)] p-4 flex flex-col items-center text-center" style="background:${item.bg}; border-color:${item.ac};">
+            <div class="w-full flex items-center justify-between text-xs font-black mb-1" style="color:${item.ac}">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">${state.hindiIndex + 1} / ${list.length}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">🔊 टैप करके सुनो</span>
+            </div>
+            <div class="w-full flex items-center justify-around py-2">
+              <div class="font-black leading-none" style="font-size: 92px; color:${item.ac}">${item.l}</div>
+              <div class="w-28 h-28 rounded-full bg-white/95 border-4 flex items-center justify-center text-6xl shadow-inner float-slow" style="border-color:${item.ac}40">${item.e}</div>
+            </div>
+            <div class="px-4 py-1.5 rounded-2xl bg-white/90 border-2" style="border-color:${item.ac}40">
+              <div class="text-2xl font-black text-slate-800">${item.l} से ${item.w}</div>
+              <div class="text-xs font-bold text-slate-500">${item.en}</div>
+            </div>
+            <div class="mt-2.5 text-sm font-extrabold text-slate-800 bg-white/75 px-3 py-1 rounded-xl">“${item.line}”</div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+            ${list.map((it, i) => `
+              <button onclick="selectHindi(${i})" class="shrink-0 w-10 h-10 rounded-xl font-black text-lg border-2 ${i === state.hindiIndex ? 'bg-orange-500 text-white border-orange-700 scale-105' : 'bg-white text-slate-700 border-[#E9D8B8]'}">${it.l}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openUnderstandCheck('hindi')" class="btn-3d py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">
+              ✅ समझ गए? पूछो!
+            </button>
+            <button onclick="startHomework('hindi')" class="btn-3d py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-xs font-black">
+              📝 हिंदी होमवर्क
+            </button>
+          </div>
+        </div>
+      `;
+      setSpeakingUI(state.speaking, `${item.l} से ${item.w}`, 'HI');
+    }
+
+    // -------------------------------------------------------------------------
+    //  ENGLISH A–Z
+    // -------------------------------------------------------------------------
+    function setEnView(v) { playChime('tap'); stopAutoPlay(); state.enView = v; renderEnglish(); }
+    function selectEn(idx) { playChime('tap'); state.enIndex = idx; state.enView = 'book'; renderEnglish(); speakCurrentItem(); }
+
+    function renderEnglish(main = document.getElementById('appMain')) {
+      const item = ENGLISH_AZ[state.enIndex];
+      const chars = item.w.replace(/\s+/g, '').toUpperCase().split('');
+      const topBar = `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="text-xs font-extrabold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl">📖 A–Z चित्र डिक्शनरी</div>
+          <button onclick="setEnView('${state.enView === 'book' ? 'grid' : 'book'}')" class="btn-3d px-2.5 py-1.5 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] text-xs font-black text-slate-700 shrink-0">
+            ${state.enView === 'book' ? '⊞ चार्ट' : '📖 किताब'}
+          </button>
+        </div>
+      `;
+      if (state.enView === 'grid') {
+        main.innerHTML = topBar + `
+          <div class="grid grid-cols-3 gap-2 pb-2 pop-in">
+            ${ENGLISH_AZ.map((it, i) => `
+              <button onclick="selectEn(${i})" class="btn-3d rounded-2xl p-2 flex flex-col items-center border-2" style="background:${it.bg}; border-color:${it.ac}55;">
+                <span class="text-xl font-black" style="color:${it.ac}">${it.l} ${it.l.toLowerCase()}</span>
+                <span class="text-2xl my-0.5">${it.e}</span>
+                <span class="text-[11px] font-extrabold text-slate-800 truncate w-full text-center">${it.w}</span>
+                <span class="text-[10px] font-bold text-slate-600 truncate w-full text-center">${it.hi}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = topBar + `
+        <div class="space-y-3 pop-in">
+          <div onclick="speakCurrentItem()" class="cursor-pointer rounded-[28px] border-4 shadow-[0_7px_0_rgba(0,0,0,0.08)] p-4 flex flex-col items-center text-center" style="background:${item.bg}; border-color:${item.ac};">
+            <div class="w-full flex items-center justify-between text-xs font-black mb-1" style="color:${item.ac}">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">${state.enIndex + 1} / 26</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">🔊 स्पेलिंग सुनो</span>
+            </div>
+            <div class="w-full flex items-center justify-around py-1.5">
+              <div class="flex flex-col items-center">
+                <div class="font-black leading-none" style="font-size: 82px; color:${item.ac}">${item.l}</div>
+                <div class="text-xl font-black opacity-75 -mt-1" style="color:${item.ac}">${item.l.toLowerCase()}</div>
+              </div>
+              <div class="w-28 h-28 rounded-full bg-white/95 border-4 flex items-center justify-center text-6xl shadow-inner float-slow" style="border-color:${item.ac}45">${item.e}</div>
+            </div>
+            <div class="text-2xl font-black text-slate-800"><span style="color:${item.ac}">${item.l}</span> for <span style="color:${item.ac}">${item.w}</span></div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
+              ${chars.map(ch => `<span class="spell-tile w-8 h-9 rounded-xl bg-white border-2 border-slate-300 shadow-[0_2px_0_rgba(0,0,0,0.1)] flex items-center justify-center text-base font-black text-slate-800 transition-all duration-150">${ch}</span>`).join('')}
+            </div>
+            <div class="mt-3 w-full rounded-2xl bg-white/90 border-2 px-3 py-2 text-base font-black" style="border-color:${item.ac}40">
+              <span class="text-slate-800">${item.pron}</span> • <span style="color:${item.ac}">${item.pron} माने ${item.hi}</span>
+            </div>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+            ${ENGLISH_AZ.map((it, i) => `
+              <button onclick="selectEn(${i})" class="shrink-0 w-9 h-9 rounded-xl font-black text-sm border-2 ${i === state.enIndex ? 'bg-blue-600 text-white border-blue-800 scale-105' : 'bg-white text-slate-700 border-[#E9D8B8]'}">${it.l}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openUnderstandCheck('english')" class="btn-3d py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">
+              ✅ समझ गए? पूछो!
+            </button>
+            <button onclick="startHomework('english')" class="btn-3d py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-xs font-black">
+              📝 English होमवर्क
+            </button>
+          </div>
+        </div>
+      `;
+      setSpeakingUI(state.speaking, `${item.l} for ${item.w} — ${item.pron} माने ${item.hi}`, 'EN + HI');
+    }
+
+    // -------------------------------------------------------------------------
+    //  GK PICTURE BOOKS: फल (Fruits), सब्ज़ी (Vegetables), फूल (Flowers)
+    //  Strict 'Teach First -> Verify Understanding' flow!
+    // -------------------------------------------------------------------------
+    function openGK(cat = 'fruits') {
+      playChime('tap'); stopAutoPlay(); stopSpeech();
+      state.gkCat = cat; state.gkIndex = 0; state.gkView = 'book';
+      state.screen = 'gk';
+      render();
+      setTimeout(() => speakCurrentItem(), 180);
+    }
+    function setGKCat(cat) {
+      playChime('tap'); stopAutoPlay(); stopSpeech();
+      state.gkCat = cat; state.gkIndex = 0; state.gkView = 'book';
+      updateChrome(); renderGK();
+      setTimeout(() => speakCurrentItem(), 150);
+    }
+    function setGKView(v) { playChime('tap'); stopAutoPlay(); state.gkView = v; renderGK(); }
+    function selectGK(idx) { playChime('tap'); state.gkIndex = idx; state.gkView = 'book'; renderGK(); speakCurrentItem(); }
+
+    function renderGK(main = document.getElementById('appMain')) {
+      const cat = GK_DATA[state.gkCat];
+      if (state.gkIndex >= cat.items.length) state.gkIndex = 0;
+      const item = cat.items[state.gkIndex];
+      recordTaught(item.id);
+      const taughtInCat = cat.items.filter(x => state.taughtIds.includes(x.id)).length;
+
+      const topBar = `
+        <div class="flex items-center justify-between gap-1.5 mb-2.5">
+          <div class="flex items-center gap-1 bg-white p-1 rounded-2xl border border-[#F1E5CE] overflow-x-auto">
+            ${[['fruits','🍎 फल'],['vegetables','🥕 सब्ज़ी'],['flowers','🌸 फूल']].map(([k, lbl]) => `
+              <button onclick="setGKCat('${k}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap ${state.gkCat === k ? 'bg-rose-600 text-white' : 'text-slate-600'}">${lbl}</button>
+            `).join('')}
+          </div>
+          <button onclick="setGKView('${state.gkView === 'book' ? 'grid' : 'book'}')" class="btn-3d px-2.5 py-2 rounded-xl bg-white border-2 border-[#E9D8B8] shadow-[0_2px_0_#D8C39E] text-[11px] font-black text-slate-700 shrink-0">
+            ${state.gkView === 'book' ? '⊞ चार्ट' : '📖 किताब'}
+          </button>
+        </div>
+      `;
+
+      if (state.gkView === 'grid') {
+        main.innerHTML = topBar + `
+          <div class="grid grid-cols-2 gap-2.5 pb-2 pop-in">
+            ${cat.items.map((it, i) => `
+              <button onclick="selectGK(${i})" class="btn-3d rounded-2xl p-3 flex flex-col items-center border-2" style="background:${it.bg}; border-color:${it.ac}55;">
+                <span class="text-4xl my-1">${it.e}</span>
+                <span class="text-base font-black text-slate-800">${it.hi}</span>
+                <span class="text-xs font-bold" style="color:${it.ac}">${it.en}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = topBar + `
+        <div class="space-y-3 pop-in">
+          <!-- Step 1: Teach First Badge -->
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">
+            <span>👩‍🏫 पहले मैडम जी से सीखो (${taughtInCat}/${cat.items.length} पढ़ लिए)</span>
+            <span class="text-emerald-700 font-black">फिर सवाल!</span>
+          </div>
+
+          <!-- Big Teaching Card -->
+          <div onclick="speakCurrentItem()" class="cursor-pointer rounded-[28px] border-4 shadow-[0_7px_0_rgba(0,0,0,0.08)] p-4 flex flex-col items-center text-center" style="background:${item.bg}; border-color:${item.ac};">
+            <div class="w-full flex items-center justify-between text-xs font-black mb-1" style="color:${item.ac}">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">${state.gkIndex + 1} / ${cat.items.length}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/80">🔊 फिर से सुनो</span>
+            </div>
+            <div class="w-32 h-32 rounded-full bg-white/95 border-4 flex items-center justify-center text-7xl shadow-inner my-2 float-slow" style="border-color:${item.ac}40">${item.e}</div>
+            <div class="text-3xl font-black text-slate-800 leading-tight">${item.hi}</div>
+            <div class="text-base font-extrabold mt-0.5" style="color:${item.ac}">${item.en}</div>
+            <div class="mt-2.5 text-xs font-extrabold text-slate-800 bg-white/80 px-3 py-1.5 rounded-xl leading-relaxed">“${item.line}”</div>
+          </div>
+
+          <!-- Quick Jump Strip -->
+          <div class="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+            ${cat.items.map((it, i) => `
+              <button onclick="selectGK(${i})" class="shrink-0 w-11 h-11 rounded-xl text-2xl border-2 flex items-center justify-center ${i === state.gkIndex ? 'bg-white border-rose-600 scale-105 shadow-md' : 'bg-white/70 border-[#E9D8B8]'}">${it.e}</button>
+            `).join('')}
+          </div>
+
+          <!-- Teach -> Ask 'समझ गए?' -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openUnderstandCheck('gk')" class="btn-3d py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">
+              ✅ समझ गए? पूछो!
+            </button>
+            <button onclick="startHomework('gk')" class="btn-3d py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-xs font-black">
+              📝 इसका होमवर्क
+            </button>
+          </div>
+        </div>
+      `;
+      setSpeakingUI(state.speaking, `${item.hi} (${item.en})`, 'HI + EN');
+    }
+
+    // -------------------------------------------------------------------------
+    //  SMART 'समझ गए? -> हाँ तो सवाल पूछो / नहीं तो फिर से समझाओ' FLOW
+    // -------------------------------------------------------------------------
+    function buildCheckPayload(source) {
+      if (source === 'gk') {
+        const cat = GK_DATA[state.gkCat];
+        const target = cat.items[state.gkIndex];
+        recordTaught(target.id);
+        // Distractors: prefer already taught items in the same category, pad with category items if needed
+        const opts = [target];
+        const pool = [...cat.items].sort(() => Math.random() - 0.5);
+        for (const c of pool) {
+          if (opts.length >= 4) break;
+          if (!opts.some(o => o.id === c.id)) opts.push(c);
+        }
+        opts.sort(() => Math.random() - 0.5);
+        return {
+          source: 'gk',
+          targetLabel: `${target.hi} (${target.en})`,
+          reTeachSpeech: `${target.hi}! इंग्लिश में ${target.en}। ${target.line}`,
+          quizPrompt: `बताओ तो फिर — इनमें से "${target.hi}" कौन-सा है?`,
+          quizSpeak: `अच्छा, सच में समझ गए? चलो बताओ, इनमें से ${target.hi} कौन सा है?`,
+          answer: target.id,
+          opts: opts.map(o => ({ val: o.id, label: o.e, sub: o.en }))
+        };
+      }
+      if (source === 'english') {
+        const target = ENGLISH_AZ[state.enIndex];
+        recordTaught('en_' + target.l);
+        const opts = [target];
+        const pool = [...ENGLISH_AZ].sort(() => Math.random() - 0.5);
+        for (const c of pool) {
+          if (opts.length >= 4) break;
+          if (!opts.some(o => o.l === c.l)) opts.push(c);
+        }
+        opts.sort(() => Math.random() - 0.5);
+        return {
+          source: 'english',
+          targetLabel: `${target.l} for ${target.w} (${target.hi})`,
+          reTeachSpeech: `${target.l} for ${target.w}! ${target.pron} माने ${target.hi}!`,
+          quizPrompt: `बताओ तो फिर — "${target.w} (${target.pron})" का मतलब क्या होता है?`,
+          quizSpeak: `अच्छा, सच में समझ गए? बताओ, ${target.w} का हिंदी मतलब क्या है?`,
+          answer: target.l,
+          opts: opts.map(o => ({ val: o.l, label: o.hi, sub: o.e }))
+        };
+      }
+      // Hindi
+      const list = getHindiList();
+      const target = list[state.hindiIndex];
+      if (state.hindiFilter === 'words') {
+        const opts = [target];
+        const pool = [...HINDI_WORDS].sort(() => Math.random() - 0.5);
+        for (const c of pool) { if (opts.length >= 4) break; if (!opts.some(o => o.w === c.w)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return {
+          source: 'hindi',
+          targetLabel: `${target.parts.join(' + ')} = ${target.w}`,
+          reTeachSpeech: `${target.parts.join(' और ')} मिलाकर बनता है ${target.w}!`,
+          quizPrompt: `बताओ तो फिर — ${target.parts.join(' + ')} जोड़ने पर क्या बनेगा?`,
+          quizSpeak: `अच्छा, सच में समझ गए? बताओ ${target.parts.join(' और ')} जोड़ने से क्या बनेगा?`,
+          answer: target.w,
+          opts: opts.map(o => ({ val: o.w, label: o.w, sub: o.e }))
+        };
+      }
+      const opts = [target];
+      const pool = [...list].filter(x => x.w !== 'खाली').sort(() => Math.random() - 0.5);
+      for (const c of pool) { if (opts.length >= 4) break; if (!opts.some(o => o.l === c.l)) opts.push(c); }
+      opts.sort(() => Math.random() - 0.5);
+      return {
+        source: 'hindi',
+        targetLabel: `${target.l} से ${target.w}`,
+        reTeachSpeech: `${target.l} से ${target.w}! ${target.line}`,
+        quizPrompt: `बताओ तो फिर — ${target.e} "${target.w}" किस अक्षर से होता है?`,
+        quizSpeak: `अच्छा, सच में समझ गए? बताओ ${target.w} किस अक्षर से शुरू होता है?`,
+        answer: target.l,
+        opts: opts.map(o => ({ val: o.l, label: o.l, sub: '' }))
+      };
+    }
+
+    let wrongStreak = 0;
+
+    function openUnderstandCheck(source) {
+      playChime('tap'); stopAutoPlay();
+      state.checkData = { ...buildCheckPayload(source), phase: 'ask', answered: null, ok: false };
+      document.getElementById('checkModal').classList.remove('hidden');
+      renderCheckModal();
+      const isEn = state.langMode === 'en';
+      speakSequence([
+        { text: isEn ? 'Child, did you understand this clearly?' : 'बच्चे, क्या तुम्हें यह अच्छे से समझ आ गया?', lang: isEn ? 'en-IN' : 'hi-IN', visualMs: 1700 }
+      ], isEn ? 'Did you understand this?' : 'क्या तुम्हें यह समझ आ गया?', state.langMode.toUpperCase());
+    }
+
+    function closeCheckModal() {
+      playChime('tap');
+      state.checkData = null;
+      document.getElementById('checkModal').classList.add('hidden');
+    }
+
+    function answerUnderstandNo() {
+      const d = state.checkData;
+      if (!d) return;
+      playChime('tap');
+      d.phase = 'reteach';
+      renderCheckModal();
+      const isEn = state.langMode === 'en';
+      speakSequence([
+        { text: isEn ? 'No problem dear! Madam Ji will explain slowly again.' : 'कोई बात नहीं प्यारे बच्चे! मैडम जी धीरे-धीरे फिर से समझाती हैं।', lang: isEn ? 'en-IN' : 'hi-IN', visualMs: 1800 },
+        { text: d.reTeachSpeech, lang: 'hi-IN', rate: 0.72, visualMs: 2200 }
+      ], `फिर से सीखो: ${d.targetLabel}`, state.langMode.toUpperCase());
+    }
+
+    function answerUnderstandYes() {
+      const d = state.checkData;
+      if (!d) return;
+      playChime('tap');
+      d.phase = 'quiz';
+      d.answered = null;
+      renderCheckModal();
+      speakSequence([{ text: d.quizSpeak, lang: 'hi-IN', visualMs: 2200 }], d.quizPrompt, state.langMode.toUpperCase());
+    }
+
+    function answerCheckQuiz(val) {
+      const d = state.checkData;
+      if (!d || d.answered !== null) return;
+      d.answered = val;
+      d.ok = (val === d.answer);
+      if (d.ok) {
+        wrongStreak = 0;
+        playChime('win'); launchConfetti();
+        state.progress.stars += 2;
+        saveProgress();
+        speakSequence([{ text: state.langMode === 'en' ? 'Well done! You really understood it! Two stars!' : 'वाह शाबाश बच्चे! तुम सच में समझ गए! दो सितारे मिले!', lang: state.langMode === 'en' ? 'en-IN' : 'hi-IN', visualMs: 2000 }], 'शाबाश! सच में समझ गए! +2 ⭐');
+      } else {
+        wrongStreak++;
+        playChime('wrong');
+        if (wrongStreak >= 2) {
+          // Firm, playful classic Indian teacher scolding (strict yet safe — never hitting or scary)
+          speakSequence([
+            { text: 'अरे बच्चे! ध्यान कहाँ है तुम्हारा? बिना समझे हाँ बोलते हो! अब मैडम जी डाँट लगाएँगी — ध्यान से इधर देखो और फिर से सीखो!', lang: 'hi-IN', visualMs: 2800 },
+            { text: d.reTeachSpeech, lang: 'hi-IN', rate: 0.72, visualMs: 2200 }
+          ], `😤 ध्यान से पढ़ो बच्चे! फिर से देखो: ${d.targetLabel}`);
+        } else {
+          speakSequence([
+            { text: 'ओहो! लगता है थोड़ा और समझना पड़ेगा। चलो मैडम जी फिर से समझाती हैं!', lang: 'hi-IN', visualMs: 2000 },
+            { text: d.reTeachSpeech, lang: 'hi-IN', rate: 0.72, visualMs: 2000 }
+          ], `फिर से समझो: ${d.targetLabel}`);
+        }
+      }
+      renderCheckModal();
+    }
+
+    function finishCheckAndNext() {
+      closeCheckModal();
+      stepItem(1, false);
+    }
+
+    function renderCheckModal() {
+      const d = state.checkData;
+      const card = document.getElementById('checkModalCard');
+      if (!d || !card) return;
+
+      if (d.phase === 'ask') {
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="shrink-0">${getMadamSVG(58)}</div>
+            <div>
+              <div class="text-[11px] font-black text-rose-600 uppercase">मैडम जी पूछ रही हैं</div>
+              <div class="text-lg font-black text-slate-800 leading-snug">बच्चे, क्या तुम्हें यह समझ आ गया?</div>
+              <div class="text-xs font-bold text-slate-500 mt-0.5">${d.targetLabel}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2 pt-1">
+            <button onclick="answerUnderstandYes()" class="btn-3d w-full py-3 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_4px_0_#047857] text-white text-sm font-black">
+              ✅ हाँ मैडम जी, समझ गया!
+            </button>
+            <button onclick="answerUnderstandNo()" class="btn-3d w-full py-3 rounded-2xl bg-amber-400 border-2 border-amber-600 shadow-[0_4px_0_#B45309] text-amber-950 text-sm font-black">
+              🔁 नहीं, फिर से समझाओ!
+            </button>
+            <button onclick="closeCheckModal()" class="text-xs font-bold text-slate-400 py-1">अभी बंद करें</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (d.phase === 'reteach') {
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="shrink-0">${getMadamSVG(56)}</div>
+            <div>
+              <div class="text-[11px] font-black text-amber-700 uppercase">कोई बात नहीं बच्चे!</div>
+              <div class="text-base font-black text-slate-800 leading-snug">चलो धीरे-धीरे फिर से समझते हैं</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 text-center space-y-1">
+            <div class="text-2xl font-black text-slate-800">${d.targetLabel}</div>
+            <div class="text-xs font-bold text-amber-900">🔊 मैडम जी धीरे-धीरे बोल रही हैं…</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="answerUnderstandNo()" class="btn-3d py-2.5 rounded-2xl bg-white border-2 border-amber-400 text-amber-800 text-xs font-black">🔊 फिर से सुनो</button>
+            <button onclick="answerUnderstandYes()" class="btn-3d py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">अब समझ गया! पूछो →</button>
+          </div>
+        `;
+        return;
+      }
+
+      // phase === 'quiz' (Verify if kid REALLY understood!)
+      card.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <div class="shrink-0">${getMadamSVG(50)}</div>
+          <div>
+            <div class="text-[10px] font-black text-indigo-700 uppercase">पक्का जाँच • सच में समझे?</div>
+            <div class="text-sm font-black text-slate-800 leading-snug">${d.quizPrompt}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          ${d.opts.map(o => {
+            let cls = 'bg-white border-[#E9D8B8] text-slate-800 shadow-[0_3px_0_#D8C39E]';
+            if (d.answered !== null) {
+              if (o.val === d.answer) cls = 'bg-emerald-500 border-emerald-700 text-white shadow-[0_3px_0_#047857]';
+              else if (o.val === d.answered) cls = 'bg-rose-500 border-rose-700 text-white shadow-[0_3px_0_#BE123C]';
+              else cls = 'bg-white/60 border-slate-200 opacity-50';
+            }
+            return `
+              <button onclick="answerCheckQuiz('${o.val}')" class="btn-3d rounded-2xl border-2 p-3 flex flex-col items-center justify-center min-h-[82px] ${cls}">
+                <span class="text-2xl font-black leading-tight">${o.label}</span>
+                ${o.sub ? `<span class="text-[11px] font-bold opacity-85 mt-0.5">${o.sub}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${d.answered !== null ? (d.ok ? `
+          <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-2.5 text-center space-y-2">
+            <div class="text-sm font-black text-emerald-800">🎉 शाबाश! तुम सच में समझ गए! +2 ⭐</div>
+            <button onclick="finishCheckAndNext()" class="btn-3d w-full py-2.5 rounded-2xl bg-emerald-600 border-2 border-emerald-800 shadow-[0_3px_0_#047857] text-white text-xs font-black">अगला सबक पढ़ो →</button>
+          </div>
+        ` : `
+          <div class="rounded-2xl bg-rose-50 border-2 border-rose-300 p-2.5 text-center space-y-2">
+            <div class="text-xs font-black text-rose-800">ओहो! थोड़ा और अभ्यास चाहिए — मैडम जी फिर से समझाती हैं!</div>
+            <button onclick="answerUnderstandNo()" class="btn-3d w-full py-2.5 rounded-2xl bg-amber-400 border-2 border-amber-600 shadow-[0_3px_0_#B45309] text-amber-950 text-xs font-black">🔁 चलो फिर से सीखते हैं!</button>
+          </div>
+        `) : ''}
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    //  COUNTING 1–100 & REVERSE 100–1
+    // -------------------------------------------------------------------------
+    function selectCount(n, isRev) {
+      playChime('tap');
+      if (isRev) state.reverseSelected = n; else state.countSelected = n;
+      renderCount(isRev); speakCurrentItem();
+    }
+
+    function renderCount(isRev, main = document.getElementById('appMain')) {
+      const sel = isRev ? state.reverseSelected : state.countSelected;
+      const bgGrad = isRev ? 'from-rose-500 to-pink-600 border-rose-800' : 'from-emerald-500 to-teal-600 border-emerald-800';
+      const nums = [];
+      if (isRev) { for (let i = 100; i >= 1; i--) nums.push(i); } else { for (let i = 1; i <= 100; i++) nums.push(i); }
+      const dots = sel <= 20 ? `<div class="flex flex-wrap justify-center gap-1 mt-1.5 max-w-[230px]">${Array(sel).fill('<span class="w-2.5 h-2.5 rounded-full bg-white/90 inline-block"></span>').join('')}</div>` : '';
+      const rowColors = ['#FFF7ED', '#FEFCE8', '#F0FDF4', '#EFF6FF', '#F5F3FF', '#FDF2F8', '#ECFEFF', '#FFF1F2', '#F7FEE7', '#F8FAFC'];
+
+      main.innerHTML = `
+        <div class="space-y-3 pop-in pb-2">
+          <div onclick="speakCurrentItem()" class="cursor-pointer rounded-3xl bg-gradient-to-br ${bgGrad} border-b-4 p-4 text-white flex flex-col items-center text-center shadow-md">
+            <div class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full mb-1">${isRev ? '🚀 उलटी गिनती (100 से 1)' : '🔢 सीधी गिनती (1 से 100)'}</div>
+            <div class="flex items-center gap-4">
+              <span class="text-5xl font-black leading-none">${sel}</span>
+              <div class="text-left">
+                <div class="text-2xl font-black leading-tight">${HINDI_NUMBERS[sel]}</div>
+                <div class="text-sm font-bold text-white/90">${numberToEnglish(sel)}</div>
+              </div>
+            </div>
+            ${dots}
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${nums.map((n, idx) => {
+              const isSel = n === sel;
+              const bg = isSel ? (isRev ? '#E11D48' : '#059669') : rowColors[Math.floor(idx / 10) % rowColors.length];
+              return `
+                <button onclick="selectCount(${n}, ${isRev})" class="btn-3d rounded-xl py-2 px-1 border-2 flex flex-col items-center ${isSel ? 'text-white border-slate-900 scale-105 shadow-md' : 'text-slate-800 border-[#EADDC7]'}" style="background:${bg};">
+                  <span class="text-lg font-black leading-none">${n}</span>
+                  <span class="text-[10px] font-bold mt-0.5 truncate w-full text-center ${isSel ? 'text-white' : 'text-slate-600'}">${HINDI_NUMBERS[n]}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      setSpeakingUI(state.speaking, `${sel} — ${HINDI_NUMBERS[sel]} (${numberToEnglish(sel)})`, 'HI + EN');
+    }
+
+    // -------------------------------------------------------------------------
+    //  TABLES 2–20
+    // -------------------------------------------------------------------------
+    function selectTableNum(t) { playChime('tap'); stopAutoPlay(); state.tableNum = t; state.tableRow = 1; renderTables(); updateChrome(); }
+    function setTableLang(lang) { playChime('tap'); state.tableLang = lang; renderTables(); }
+    function tapTableRow(r) { playChime('tap'); stopAutoPlay(); state.tableRow = r; renderTablesRowsHighlight(); speakCurrentItem(); }
+    function renderTablesRowsHighlight() {
+      document.querySelectorAll('.table-row-btn').forEach(el => {
+        const active = Number(el.dataset.row) === state.tableRow;
+        el.classList.toggle('bg-teal-600', active); el.classList.toggle('text-white', active);
+        el.classList.toggle('border-teal-800', active); el.classList.toggle('bg-white', !active);
+        el.classList.toggle('text-slate-800', !active); el.classList.toggle('border-[#F1E5CE]', !active);
+      });
+    }
+    function renderTables(main = document.getElementById('appMain')) {
+      const t = state.tableNum;
+      main.innerHTML = `
+        <div class="space-y-3 pop-in pb-2">
+          <div class="flex gap-1.5 overflow-x-auto app-scroll pb-1">
+            ${Array.from({ length: 19 }, (_, i) => i + 2).map(n => `
+              <button onclick="selectTableNum(${n})" class="shrink-0 w-10 h-10 rounded-xl font-black border-2 ${n === t ? 'bg-teal-600 text-white border-teal-800 scale-105' : 'bg-white text-slate-700 border-[#E9D8B8]'}">${n}</button>
+            `).join('')}
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-teal-50 border-2 border-teal-200 rounded-2xl px-3 py-2">
+            <div class="text-sm font-black text-teal-900">${t} का पहाड़ा</div>
+            <div class="flex bg-white p-0.5 rounded-xl border border-teal-200">
+              <button onclick="setTableLang('hi')" class="px-2 py-1 rounded-lg text-[11px] font-black ${state.tableLang === 'hi' ? 'bg-teal-600 text-white' : 'text-slate-600'}">हिंदी</button>
+              <button onclick="setTableLang('en')" class="px-2 py-1 rounded-lg text-[11px] font-black ${state.tableLang === 'en' ? 'bg-teal-600 text-white' : 'text-slate-600'}">EN</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${Array.from({ length: 10 }, (_, i) => i + 1).map(r => {
+              const ans = t * r, active = r === state.tableRow;
+              const txt = state.tableLang === 'hi' ? `${HINDI_NUMBERS[t]} ${HI_MULT_WORDS[r]} ${HINDI_NUMBERS[ans]}` : `${t} times ${r} is ${ans}`;
+              return `
+                <button data-row="${r}" onclick="tapTableRow(${r})" class="table-row-btn btn-3d w-full rounded-2xl border-2 px-3.5 py-2.5 flex items-center justify-between ${active ? 'bg-teal-600 text-white border-teal-800' : 'bg-white text-slate-800 border-[#F1E5CE]'}">
+                  <span class="text-lg font-black tabular-nums">${t} × ${r} = ${ans}</span>
+                  <span class="text-xs font-bold opacity-90 text-right">${txt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      setSpeakingUI(state.speaking, `${t} का पहाड़ा — ▶ से पूरा सुनें`, state.tableLang.toUpperCase());
+    }
+
+    // -------------------------------------------------------------------------
+    //  MATH OPS (+ − × ÷) FOR LEVEL 3
+    // -------------------------------------------------------------------------
+    function makeMathQuestion(mode) {
+      let a, b, ans, sym, label;
+      if (mode === 'add') { a = 1 + Math.floor(Math.random() * 9); b = 1 + Math.floor(Math.random() * 9); ans = a + b; sym = '+'; label = 'जोड़ो'; }
+      else if (mode === 'sub') { a = 4 + Math.floor(Math.random() * 10); b = 1 + Math.floor(Math.random() * (a - 1)); ans = a - b; sym = '−'; label = 'घटाओ'; }
+      else if (mode === 'mul') { a = 2 + Math.floor(Math.random() * 8); b = 1 + Math.floor(Math.random() * 9); ans = a * b; sym = '×'; label = 'गुणा करो'; }
+      else { b = 2 + Math.floor(Math.random() * 6); ans = 1 + Math.floor(Math.random() * 8); a = b * ans; sym = '÷'; label = 'भाग करो'; }
+      const opts = [ans];
+      while (opts.length < 4) {
+        const cand = Math.max(0, ans + (Math.floor(Math.random() * 7) - 3));
+        if (!opts.includes(cand)) opts.push(cand);
+      }
+      opts.sort(() => Math.random() - 0.5);
+      return { a, b, ans, sym, label, opts, answered: null, ok: false };
+    }
+    function setMathOpMode(m) { playChime('tap'); state.mathOpMode = m; state.mathQ = makeMathQuestion(m); renderMathOps(); }
+    function answerMathOp(val) {
+      const q = state.mathQ;
+      if (!q || q.answered !== null) return;
+      q.answered = val; q.ok = (val === q.ans);
+      if (q.ok) { playChime('win'); launchConfetti(); state.progress.stars++; saveProgress(); speakSequence([{ text: `शाबाश! सही जवाब ${q.ans} है!`, lang: 'hi-IN', visualMs: 1400 }], `शाबाश! उत्तर ${q.ans}`); }
+      else { playChime('wrong'); speakSequence([{ text: `सही उत्तर ${q.ans} है। फिर से कोशिश करो!`, lang: 'hi-IN', visualMs: 1400 }], `सही उत्तर: ${q.ans}`); }
+      renderMathOps();
+    }
+    function nextMathOp() { playChime('tap'); state.mathQ = makeMathQuestion(state.mathOpMode); renderMathOps(); }
+    function speakMathOp() {
+      const q = state.mathQ;
+      const word = q.sym === '+' ? 'और' : q.sym === '−' ? 'में से' : q.sym === '×' ? 'गुणा' : 'भाग';
+      const tail = q.sym === '−' ? 'घटाएँ तो कितने बचते हैं?' : 'कितने होते हैं?';
+      speakSequence([{ text: `${q.a} ${word} ${q.b} ${tail}`, lang: 'hi-IN', visualMs: 1800 }], `${q.a} ${q.sym} ${q.b} = ?`);
+    }
+    function renderMathOps(main = document.getElementById('appMain')) {
+      if (!state.mathQ) state.mathQ = makeMathQuestion(state.mathOpMode);
+      const q = state.mathQ;
+      const dotsA = q.sym === '+' || q.sym === '−' ? `<div class="flex flex-wrap justify-center gap-1 mt-1">${Array(Math.min(q.a, 12)).fill('<span class="w-3 h-3 rounded-full bg-amber-400"></span>').join('')}</div>` : '';
+
+      main.innerHTML = `
+        <div class="space-y-3.5 pop-in pb-2">
+          <div class="grid grid-cols-4 gap-1.5">
+            ${[['add','+ जोड़'],['sub','− घटाव'],['mul','× गुणा'],['div','÷ भाग']].map(([k, l]) => `
+              <button onclick="setMathOpMode('${k}')" class="btn-3d py-2 rounded-2xl border-2 text-xs font-black ${state.mathOpMode === k ? 'bg-amber-500 text-white border-amber-700' : 'bg-white text-slate-700 border-[#E9D8B8]'}">${l}</button>
+            `).join('')}
+          </div>
+          <div onclick="speakMathOp()" class="cursor-pointer rounded-3xl bg-amber-50 border-4 border-amber-400 p-5 text-center space-y-2 shadow-sm">
+            <div class="text-xs font-black text-amber-800">🔊 मैडम जी से सवाल सुनो (${q.label})</div>
+            <div class="text-5xl font-black text-slate-800 tabular-nums">${q.a} <span class="text-amber-600">${q.sym}</span> ${q.b} = <span class="text-rose-600">${q.answered !== null ? q.ans : '?'}</span></div>
+            ${dotsA}
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            ${q.opts.map(v => {
+              let cls = 'bg-white border-[#E9D8B8] text-slate-800 shadow-[0_4px_0_#D8C39E]';
+              if (q.answered !== null) {
+                if (v === q.ans) cls = 'bg-emerald-500 border-emerald-700 text-white shadow-[0_4px_0_#047857]';
+                else if (v === q.answered) cls = 'bg-rose-500 border-rose-700 text-white shadow-[0_4px_0_#BE123C]';
+                else cls = 'bg-white/60 border-slate-200 opacity-50';
+              }
+              return `<button onclick="answerMathOp(${v})" class="btn-3d py-5 rounded-3xl border-2 text-3xl font-black tabular-nums ${cls}">${v}</button>`;
+            }).join('')}
+          </div>
+          ${q.answered !== null ? `
+            <button onclick="nextMathOp()" class="btn-3d w-full py-3 rounded-2xl bg-amber-500 border-2 border-amber-700 shadow-[0_4px_0_#B45309] text-white text-sm font-black">अगला सवाल →</button>
+          ` : ''}
+          <button onclick="startHomework('math')" class="btn-3d w-full py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-xs font-black">
+            📝 अभी मैथ होमवर्क करो →
+          </button>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    //  ON-DEMAND HOMEWORK SECTION (जब मन तब होमवर्क!)
+    // -------------------------------------------------------------------------
+    function buildHomeworkSet(subject) {
+      const makeHiLetterQ = () => {
+        const pool = [...HINDI_SWAR, ...HINDI_VYANJAN].filter(x => x.w !== 'खाली');
+        const t = pool[Math.floor(Math.random() * pool.length)];
+        const opts = [t];
+        while (opts.length < 4) { const c = pool[Math.floor(Math.random() * pool.length)]; if (!opts.some(o => o.l === c.l)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return { tag: 'हिंदी • अक्षर पहचान', prompt: `${t.e} चित्र देखकर बताओ — कौन-सा अक्षर?`, speak: `${t.w} किस अक्षर से शुरू होता है?`, opts: opts.map(o => ({ val: o.l, label: o.l, sub: o.w })), answer: t.l, hint: `${t.l} से ${t.w}` };
+      };
+      const makeHiWordQ = () => {
+        const t = HINDI_WORDS[Math.floor(Math.random() * HINDI_WORDS.length)];
+        const opts = [t];
+        while (opts.length < 4) { const c = HINDI_WORDS[Math.floor(Math.random() * HINDI_WORDS.length)]; if (!opts.some(o => o.w === c.w)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return { tag: 'हिंदी • शब्द जोड़ो', prompt: `${t.parts.join(' + ')} = ? ${t.e}`, speak: `${t.parts.join(' और ')} जोड़ने से कौन सा शब्द बनता है?`, opts: opts.map(o => ({ val: o.w, label: o.w, sub: o.e })), answer: t.w, hint: `${t.parts.join(' + ')} = ${t.w}` };
+      };
+      const makeEnSpellQ = () => {
+        const t = ENGLISH_AZ[Math.floor(Math.random() * ENGLISH_AZ.length)];
+        const clean = t.w.replace(/\s+/g, '').toUpperCase();
+        const hideIdx = Math.min(clean.length - 1, Math.floor(Math.random() * clean.length));
+        const missing = clean[hideIdx];
+        const masked = clean.split('').map((c, i) => i === hideIdx ? '_' : c).join(' ');
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        const opts = [missing];
+        while (opts.length < 4) { const c = letters[Math.floor(Math.random() * letters.length)]; if (!opts.includes(c)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return { tag: 'English • खाली अक्षर भरो', prompt: `${t.e} ${masked}`, speak: `${t.w} की स्पेलिंग में कौन सा अक्षर गायब है?`, opts: opts.map(c => ({ val: c, label: c, sub: '' })), answer: missing, hint: `${clean} (${t.hi})` };
+      };
+      const makeEnMeanQ = () => {
+        const t = ENGLISH_AZ[Math.floor(Math.random() * ENGLISH_AZ.length)];
+        const opts = [t];
+        while (opts.length < 4) { const c = ENGLISH_AZ[Math.floor(Math.random() * ENGLISH_AZ.length)]; if (!opts.some(o => o.hi === c.hi)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return { tag: 'English • हिंदी अर्थ', prompt: `${t.w} (${t.pron}) माने क्या?`, speak: `${t.w} का हिंदी मतलब क्या होता है?`, opts: opts.map(o => ({ val: o.hi, label: o.hi, sub: o.e })), answer: t.hi, hint: `${t.w} माने ${t.hi}` };
+      };
+      const makeMathQ = () => {
+        const r = Math.random();
+        if (r < 0.4) {
+          const n = 1 + Math.floor(Math.random() * 90);
+          const ans = n + 1;
+          const opts = [ans, ans + 1, Math.max(1, ans - 2), ans + 3].sort(() => Math.random() - 0.5);
+          return { tag: 'मैथ • अगली गिनती', prompt: `${n}, ${n + 1} नहीं… ${n} के बाद क्या आता है?`, speak: `गिनती में ${HINDI_NUMBERS[n]} के बाद क्या आता है?`, opts: opts.map(v => ({ val: String(v), label: String(v), sub: HINDI_NUMBERS[v] || '' })), answer: String(ans), hint: `${n} के बाद ${ans} (${HINDI_NUMBERS[ans]})` };
+        } else if (r < 0.75) {
+          const a = 2 + Math.floor(Math.random() * 8), b = 1 + Math.floor(Math.random() * 7), ans = a + b;
+          const opts = [ans, ans + 1, Math.max(1, ans - 1), ans + 2].sort(() => Math.random() - 0.5);
+          return { tag: 'मैथ • आसान जोड़', prompt: `${a} + ${b} = ?`, speak: `${a} और ${b} जोड़ने पर कितने होते हैं?`, opts: opts.map(v => ({ val: String(v), label: String(v), sub: '' })), answer: String(ans), hint: `${a} + ${b} = ${ans}` };
+        } else {
+          const a = 2 + Math.floor(Math.random() * 5), b = 2 + Math.floor(Math.random() * 5), ans = a * b;
+          const opts = [ans, ans + a, Math.max(2, ans - a), ans + 2].filter((v, i, arr) => arr.indexOf(v) === i);
+          while (opts.length < 4) opts.push(ans + opts.length + 1);
+          opts.sort(() => Math.random() - 0.5);
+          return { tag: 'मैथ • पहाड़ा अभ्यास', prompt: `${a} × ${b} = ?`, speak: `${HINDI_NUMBERS[a]} ${HI_MULT_WORDS[b]} कितने होते हैं?`, opts: opts.map(v => ({ val: String(v), label: String(v), sub: '' })), answer: String(ans), hint: `${a} × ${b} = ${ans}` };
+        }
+      };
+
+      const makeGkQ = () => {
+        const allGk = [...GK_DATA.fruits.items, ...GK_DATA.vegetables.items, ...GK_DATA.flowers.items];
+        const taughtGk = allGk.filter(x => state.taughtIds.includes(x.id));
+        const pickPool = taughtGk.length >= 2 ? taughtGk : allGk;
+        const t = pickPool[Math.floor(Math.random() * pickPool.length)];
+        const opts = [t];
+        const shuffled = [...allGk].sort(() => Math.random() - 0.5);
+        for (const c of shuffled) { if (opts.length >= 4) break; if (!opts.some(o => o.id === c.id)) opts.push(c); }
+        opts.sort(() => Math.random() - 0.5);
+        return { tag: 'फल • सब्ज़ी • फूल', prompt: `इनमें से "${t.hi}" (${t.en}) कौन-सा है?`, speak: `बताओ, इनमें से ${t.hi} कौन सा है?`, opts: opts.map(o => ({ val: o.id, label: o.e, sub: o.en })), answer: t.id, hint: `${t.e} ${t.hi} (${t.en})` };
+      };
+
+      if (subject === 'hindi') return [makeHiLetterQ(), makeHiWordQ(), makeHiLetterQ(), makeHiWordQ(), makeHiLetterQ()];
+      if (subject === 'english') return [makeEnMeanQ(), makeEnSpellQ(), makeEnMeanQ(), makeEnSpellQ(), makeEnMeanQ()];
+      if (subject === 'math') return [makeMathQ(), makeMathQ(), makeMathQ(), makeMathQ(), makeMathQ()];
+      if (subject === 'gk') return [makeGkQ(), makeGkQ(), makeGkQ(), makeGkQ(), makeGkQ()];
+      return [makeHiLetterQ(), makeGkQ(), makeEnMeanQ(), makeMathQ(), makeHiWordQ()];
+    }
+
+    function startHomework(subject = 'mix') {
+      playChime('tap'); stopAutoPlay(); stopSpeech();
+      state.screen = 'homework';
+      state.hwSubject = subject;
+      state.hwItems = buildHomeworkSet(subject);
+      state.hwIndex = 0;
+      state.hwScore = 0;
+      state.hwAnswered = null;
+      state.hwActive = true;
+      render();
+      setTimeout(speakHwPrompt, 220);
+    }
+
+    function speakHwPrompt() {
+      const q = state.hwItems[state.hwIndex];
+      if (!q) return;
+      speakSequence([{ text: q.speak, lang: 'hi-IN', visualMs: 1800 }], q.speak, 'HI');
+    }
+
+    function answerHomework(val) {
+      if (state.hwAnswered !== null) return;
+      const q = state.hwItems[state.hwIndex];
+      state.hwAnswered = val;
+      const ok = val === q.answer;
+      if (ok) {
+        state.hwScore++;
+        state.progress.hwSolved++;
+        state.progress.stars++;
+        saveProgress();
+        playChime('win');
+        launchConfetti();
+        speakSequence([{ text: 'शाबाश बच्चे! बहुत बढ़िया जवाब!', lang: 'hi-IN', visualMs: 1400 }], 'शाबाश! सही जवाब! +1 ⭐');
+      } else {
+        playChime('wrong');
+        speakSequence([{ text: `कोई बात नहीं! सही उत्तर है ${q.hint}`, lang: 'hi-IN', visualMs: 1700 }], `सही उत्तर: ${q.hint}`);
+      }
+      renderHomework();
+    }
+
+    function nextHomeworkItem() {
+      playChime('tap');
+      if (state.hwIndex < state.hwItems.length - 1) {
+        state.hwIndex++;
+        state.hwAnswered = null;
+        renderHomework();
+        setTimeout(speakHwPrompt, 180);
+      } else {
+        // Finished sheet!
+        state.progress.hwCompletedSheets++;
+        state.progress.stars += 3;
+        state.progress.hwHistory.unshift({
+          sub: state.hwSubject,
+          score: state.hwScore,
+          total: state.hwItems.length,
+          time: new Date().toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' })
+        });
+        state.progress.hwHistory = state.progress.hwHistory.slice(0, 6);
+        saveProgress();
+        state.hwIndex = state.hwItems.length; // Show completion screen
+        playChime('win'); launchConfetti();
+        speakSequence([{ text: `वाह बच्चे! तुमने होमवर्क पूरा कर लिया और तुम्हें पाँच में से ${state.hwScore} नंबर मिले!`, lang: 'hi-IN', visualMs: 2600 }], 'होमवर्क पूरा हुआ! +3 ⭐ बोनस!');
+        renderHomework();
+      }
+    }
+
+    function exitHomeworkMenu() {
+      playChime('tap'); stopSpeech();
+      state.hwActive = false;
+      renderHomework();
+    }
+
+    function renderHomework(main = document.getElementById('appMain')) {
+      const subNames = { mix: 'मिक्स (सब विषय)', hindi: 'हिंदी', english: 'English', math: 'मैथ', gk: 'फल-सब्ज़ी-फूल' };
+
+      if (!state.hwActive) {
+        main.innerHTML = `
+          <div class="space-y-3.5 pop-in pb-2">
+            <!-- Friendly Homework Intro Banner -->
+            <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 border-2 border-indigo-800 shadow-[0_5px_0_#3730A3] p-4 text-white flex items-center gap-3">
+              <div class="shrink-0">${getMadamSVG(58)}</div>
+              <div>
+                <div class="text-[11px] font-black text-amber-300">जब मन तब होमवर्क • कोई दबाव नहीं</div>
+                <div class="text-base font-black leading-tight mt-0.5">अभी पढ़ाई की या बाद में — कभी भी होमवर्क करो!</div>
+                <div class="text-[11px] font-semibold text-indigo-100 mt-1">हर शीट में सिर्फ़ 5 आसान सवाल • +3 बोनस ⭐</div>
+              </div>
+            </div>
+
+            <div class="text-xs font-black text-slate-700 px-1">किस विषय का होमवर्क करना है?</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="startHomework('mix')" class="btn-3d rounded-3xl bg-gradient-to-b from-violet-500 to-indigo-600 border-2 border-indigo-800 shadow-[0_4px_0_#3730A3] p-3.5 text-left text-white">
+                <div class="text-2xl mb-1">🌈</div>
+                <div class="text-sm font-black">आज का मिक्स होमवर्क</div>
+                <div class="text-[10px] font-semibold text-indigo-100 mt-0.5">हिंदी + इंग्लिश + मैथ + GK</div>
+              </button>
+              <button onclick="startHomework('hindi')" class="btn-3d rounded-3xl bg-gradient-to-b from-orange-400 to-orange-500 border-2 border-orange-700 shadow-[0_4px_0_#C2410C] p-3.5 text-left text-white">
+                <div class="text-2xl mb-1">🍎</div>
+                <div class="text-sm font-black">हिंदी होमवर्क</div>
+                <div class="text-[10px] font-semibold text-orange-100 mt-0.5">अक्षर व शब्द जोड़</div>
+              </button>
+              <button onclick="startHomework('english')" class="btn-3d rounded-3xl bg-gradient-to-b from-blue-500 to-blue-600 border-2 border-blue-800 shadow-[0_4px_0_#1D4ED8] p-3.5 text-left text-white">
+                <div class="text-2xl mb-1">🔤</div>
+                <div class="text-sm font-black">English होमवर्क</div>
+                <div class="text-[10px] font-semibold text-blue-100 mt-0.5">स्पेलिंग व हिंदी अर्थ</div>
+              </button>
+              <button onclick="startHomework('math')" class="btn-3d rounded-3xl bg-gradient-to-b from-emerald-500 to-teal-600 border-2 border-emerald-800 shadow-[0_4px_0_#047857] p-3.5 text-left text-white">
+                <div class="text-2xl mb-1">🔢</div>
+                <div class="text-sm font-black">मैथ होमवर्क</div>
+                <div class="text-[10px] font-semibold text-emerald-100 mt-0.5">गिनती, जोड़ व पहाड़े</div>
+              </button>
+            </div>
+            <button onclick="startHomework('gk')" class="btn-3d w-full rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 border-2 border-rose-800 shadow-[0_4px_0_#9F1239] p-3 text-left text-white flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">🍎🥕🌸</span>
+                <div>
+                  <div class="text-sm font-black">फल, सब्ज़ी और फूल होमवर्क</div>
+                  <div class="text-[10px] font-semibold text-rose-100">जो मैडम जी ने पढ़ाया उसी में से सवाल</div>
+                </div>
+              </div>
+              <span class="font-black text-sm">→</span>
+            </button>
+
+            <!-- Completed Homework History -->
+            <div class="bg-white rounded-2xl border-2 border-[#F1E5CE] p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black text-slate-800">मेरी होमवर्क कॉपी</span>
+                <span class="text-[11px] font-bold text-indigo-600">${state.progress.hwCompletedSheets} शीट पूरी</span>
+              </div>
+              ${state.progress.hwHistory.length === 0 ? `
+                <div class="text-[11px] font-semibold text-slate-400 text-center py-2">अभी कोई होमवर्क शीट पूरी नहीं हुई — ऊपर से शुरू करें!</div>
+              ` : state.progress.hwHistory.map(h => `
+                <div class="flex items-center justify-between text-xs bg-indigo-50/70 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+                  <span class="font-bold text-slate-700">${subNames[h.sub] || h.sub} • ${h.time}</span>
+                  <span class="font-black text-emerald-700">✓ ${h.score}/${h.total}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Completion Certificate Screen
+      if (state.hwIndex >= state.hwItems.length) {
+        main.innerHTML = `
+          <div class="space-y-4 pop-in text-center py-2">
+            <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 border-4 border-emerald-800 shadow-[0_6px_0_#047857] p-5 text-white space-y-2">
+              <div class="text-6xl">🏆</div>
+              <div class="text-2xl font-black">शाबाश! होमवर्क पूरा हुआ!</div>
+              <div class="text-sm font-bold text-emerald-100">${subNames[state.hwSubject]} • ${state.hwScore} / ${state.hwItems.length} सही</div>
+              <div class="inline-block px-3 py-1 rounded-full bg-amber-300 text-amber-950 text-xs font-black">+3 बोनस सितारे मिले ⭐</div>
+            </div>
+            <button onclick="startHomework('${state.hwSubject}')" class="btn-3d w-full py-3 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_4px_0_#3730A3] text-white text-sm font-black">
+              🔄 एक और नया होमवर्क करें
+            </button>
+            <button onclick="exitHomeworkMenu()" class="btn-3d w-full py-2.5 rounded-2xl bg-white border-2 border-[#E9D8B8] text-slate-700 text-xs font-black">
+              दूसरा विषय चुनें
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Active Homework Question Card
+      const q = state.hwItems[state.hwIndex];
+      const ok = state.hwAnswered === q.answer;
+      main.innerHTML = `
+        <div class="space-y-3.5 pop-in pb-2">
+          <!-- Progress bar -->
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="exitHomeworkMenu()" class="text-xs font-black text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-xl">✕ छोड़ें</button>
+            <div class="flex-1 flex gap-1">
+              ${state.hwItems.map((_, i) => `
+                <span class="h-2.5 flex-1 rounded-full ${i < state.hwIndex ? 'bg-emerald-500' : i === state.hwIndex ? 'bg-indigo-600' : 'bg-slate-200'}"></span>
+              `).join('')}
+            </div>
+            <span class="text-xs font-black text-indigo-700">${state.hwIndex + 1}/${state.hwItems.length}</span>
+          </div>
+
+          <!-- Madam Ji Reads Question -->
+          <div onclick="speakHwPrompt()" class="cursor-pointer rounded-3xl bg-indigo-50 border-3 border-indigo-300 shadow-[0_5px_0_#818CF8] p-4 flex items-center gap-3">
+            <div class="shrink-0">${getMadamSVG(54)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-black text-indigo-700 uppercase">${q.tag}</div>
+              <div class="text-xl font-black text-slate-800 leading-snug mt-0.5">${q.prompt}</div>
+              <span class="inline-flex items-center gap-1 mt-1.5 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">🔊 मैडम जी से सुनें</span>
+            </div>
+          </div>
+
+          <!-- Options -->
+          <div class="grid grid-cols-2 gap-2.5">
+            ${q.opts.map(o => {
+              let cls = 'bg-white border-[#E9D8B8] text-slate-800 shadow-[0_4px_0_#D8C39E]';
+              if (state.hwAnswered !== null) {
+                if (o.val === q.answer) cls = 'bg-emerald-500 border-emerald-700 text-white shadow-[0_4px_0_#047857]';
+                else if (o.val === state.hwAnswered) cls = 'bg-rose-500 border-rose-700 text-white shadow-[0_4px_0_#BE123C]';
+                else cls = 'bg-white/60 border-slate-200 opacity-50';
+              }
+              return `
+                <button onclick="answerHomework('${o.val.replace(/'/g, "\\'")}')" class="btn-3d rounded-3xl border-2 p-4 flex flex-col items-center justify-center min-h-[104px] ${cls}">
+                  <span class="text-3xl font-black leading-tight">${o.label}</span>
+                  ${o.sub ? `<span class="text-xs font-bold opacity-85 mt-1">${o.sub}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${state.hwAnswered !== null ? `
+            <div class="rounded-2xl p-3 text-center space-y-2 ${ok ? 'bg-emerald-50 border-2 border-emerald-300' : 'bg-rose-50 border-2 border-rose-300'}">
+              <div class="text-sm font-black ${ok ? 'text-emerald-800' : 'text-rose-800'}">
+                ${ok ? '🎉 शाबाश बच्चे! +1 सितारा मिला!' : `कोई बात नहीं — सही उत्तर: ${q.hint}`}
+              </div>
+              <button onclick="nextHomeworkItem()" class="btn-3d w-full py-2.5 rounded-2xl bg-indigo-600 border-2 border-indigo-800 shadow-[0_3px_0_#3730A3] text-white text-sm font-black">
+                ${state.hwIndex < state.hwItems.length - 1 ? 'अगला सवाल →' : 'होमवर्क पूरा करें 🏆'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    //  STARS & REPORT CARD
+    // -------------------------------------------------------------------------
+    function resetStars() {
+      state.progress = { stars: 0, learned: {}, hwCompletedSheets: 0, hwSolved: 0, hwHistory: [], tablesPracticed: {} };
+      saveProgress(); playChime('tap'); renderStars();
+    }
+    function renderStars(main = document.getElementById('appMain')) {
+      const hiDone = Object.keys(state.progress.learned).filter(k => k.startsWith('hi_') || k.startsWith('hwrd_')).length;
+      const enDone = Object.keys(state.progress.learned).filter(k => k.startsWith('en_')).length;
+      const numDone = Object.keys(state.progress.learned).filter(k => k.startsWith('num_') || k.startsWith('rev_')).length;
+      const tblDone = Object.keys(state.progress.tablesPracticed).length;
+
+      main.innerHTML = `
+        <div class="space-y-3.5 pop-in pb-2">
+          <div class="rounded-3xl bg-gradient-to-br from-amber-400 to-rose-500 border-2 border-rose-700 shadow-[0_5px_0_#9F1239] p-5 text-white text-center">
+            <div class="text-5xl mb-1">🏆</div>
+            <div class="text-4xl font-black">${state.progress.stars}</div>
+            <div class="text-sm font-extrabold text-amber-100">कुल सितारे • ${state.progress.hwCompletedSheets} होमवर्क पूरे</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${[
+              ['हिंदी सीखी', `${hiDone} / 61`, '🍎', 'bg-orange-50 border-orange-200 text-orange-900'],
+              ['English सीखी', `${enDone} / 26`, '🔤', 'bg-blue-50 border-blue-200 text-blue-900'],
+              ['गिनती अभ्यास', `${numDone} / 200`, '🔢', 'bg-emerald-50 border-emerald-200 text-emerald-900'],
+              ['पहाड़े (2–20)', `${tblDone} / 19`, '✖️', 'bg-teal-50 border-teal-200 text-teal-900']
+            ].map(([t, v, ic, cls]) => `
+              <div class="rounded-2xl border-2 p-3 ${cls}">
+                <div class="text-2xl">${ic}</div>
+                <div class="text-xl font-black leading-tight mt-0.5">${v}</div>
+                <div class="text-xs font-bold opacity-80">${t}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-white rounded-2xl border-2 border-[#F1E5CE] p-3.5 flex items-center gap-3">
+            <div class="shrink-0">${getMadamSVG(48)}</div>
+            <div class="text-xs font-bold text-slate-700 leading-relaxed">
+              बहुत अच्छे बच्चे! रोज़ थोड़ा पढ़ो और जब मन हो तब <strong>होमवर्क</strong> पूरा करो — तुम सबसे होशियार बनोगे!
+            </div>
+          </div>
+          <button onclick="resetStars()" class="w-full py-2.5 rounded-2xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-500">प्रगति रीसेट करें</button>
+        </div>
+      `;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('statusClock');
+      if (el) el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+    } catch (e) {}
+
+    updateClock();
+    setInterval(updateClock, 30000);
+    render();
+  </script>
+</body>
+</html>
